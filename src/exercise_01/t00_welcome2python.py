@@ -1,85 +1,80 @@
-__author__ = "Artzai"
+"""Práctica 1 · Bienvenida a Python y NumPy (t00_welcome2python.py).
 
+Script de calentamiento: lo básico de Python (textos, listas, bucles, condicionales)
+y de NumPy (arrays y matrices, que usaremos para representar imágenes).
+
+Cómo ejecutarlo (desde la raíz del repositorio):
+    uv run python -m src.exercise_01.t00_welcome2python
+
+Ejercicio P01.01
+TODO:
+    Ejecuta el script, entiende cada bloque y depúralo paso a paso en VS Code
+    (pon un punto de ruptura y avanza línea a línea). Asegúrate de haber
+    seleccionado el intérprete del entorno ``.venv``.
+
+Respuesta:
+    (Explica aquí, con tus palabras, qué hace cada bloque y qué has aprendido al depurar.)
 """
-   TODO: Entiende este código y haz que funcione asegurándote de que tienes bien elegido el intérprete 
-   Te enseña ausar lo básico de python y numpy
-"""
-# cuidado con esto hola
-# cambio remoto
-# vaya liada
+
 # Para escribir menos puedo poner alias a lo que importo:
-import matplotlib.pyplot as plt
-import numpy
 import numpy as np
-import scipy
 
-# Aquí importo las librerías que me resultan útiles
-import skimage
-import sklearn
 
-# Operaciones basicas de Python
+def main() -> None:
+    # 1 - Visualizar textos (un comentario se hace con almohadilla)
+    print("Esto es un texto de python")  # comilla doble
+    print("Esto también es un texto de python")
+    num1 = 1
+    num2 = 0.5
+    print(f"Texto con el número entero {num1} y el número real {num2} metidos en la cadena")
 
-# un comentario se hace con almohadilla
+    # 2 - NumPy nos permite trabajar con arrays y matrices, de forma muy parecida a Matlab
+    matriz1 = np.ones((8, 8))
+    a = np.uint8(matriz1)
+    print(a)
+    b = np.uint8(np.array([[0, 0, 1], [0, 1, 0], [1, 0, 0]]))
+    print(b)
 
-# 1 - Visualizar textos
-print("Esto es un texto de python")  # comilla simple
-print("Esto tambien es un texto de python")  # doble comilla
-num1 = 1
-num2 = 0.5
-print(
-    f"Esto tambien es un texto de python con el número entero {num1} y el número real {num2} metido en la cadena"
-)  # doble comilla
+    # Podemos acceder a todas las filas o columnas de una matriz mediante el operador :
+    a[0, :] = 0
+    a[:, 0] = 0
+    a[:, 7] = 0
+    a[:, 3] = 2
+    a[7, :] = 0
+    print(a)
 
-# Numpy nos permite trabajar con arrays y matrices, de forma muy parecida a Matlab
-matriz1 = np.ones((8, 8))
-A = np.uint8(matriz1)
-print(A)
-B = np.uint8(np.array([[0, 0, 1], [0, 1, 0], [1, 0, 0]]))
-print(B)
+    # Podemos acceder a subregiones de la matriz con el operador corchete (slicing)
+    a[2:5, 3:6] = 4
+    print(a)
 
-# Podemos acceder a todas las filas o columnas de una matriz mediante el operador :
-A[0, :] = 0
-A[:, 0] = 0
-A[:, 7] = 0
-A[:, 3] = 2
-A[7, :] = 0
-print(A)
+    # También podemos crear matrices 3D, perfectas para guardar imágenes (alto x ancho x canales)
+    ancho_imagen = 100
+    alto_imagen = 100
+    imagen = np.zeros((alto_imagen, ancho_imagen, 3))
+    print(imagen.shape)
 
-# Podemos acceder a subregiones de la matriz accediendo mediante el operador corchete
-A[2:5, 3:6] = 4
-print(A)
+    # En Python el alcance de un bloque no usa begin-end ni llaves: se indenta.
+    if imagen.shape[0] > 10:
+        print("La imagen es suficientemente grande")
+        print("esto está dentro del if")
+    else:
+        print("La imagen es pequeña")
+    print("esto no está dentro del else porque no está indentado")
 
-# Tambien podemos crear matrices 3D, perfectas para guardar imágenes
-ancho_imagen = 100
-alto_imagen = 100
-imagen = np.zeros((alto_imagen, ancho_imagen, 3))
-print(imagen.shape)
+    # Este for cuenta de cero a nueve
+    for i in range(10):
+        print(i)
 
-# Python es muy limpio, para indicar el alcance de una función no se usan ni begin-end
-# ni llaves, todo se indenta de forma ordenada
+    milista = ["perro", "gato", "elefante"]
+    for elemento in milista:
+        print(elemento)
 
-if imagen.shape[0] > 10:
-    print("La imagen es suficientemente grande")
-    print("esto está dentro del if")
-else:
-    print("La imagen es pequeña")
+    for i, elemento in enumerate(milista):
+        print(i, elemento)
 
-print("esto no está dentro del else porque no está indentado")
+    for i in range(len(milista)):
+        print(i, milista[i])
 
-# Este for cuenta de cero al nueve
-for i in range(10):
-    print(i)
 
-milista = ["perro", "gato", "elefante"]
-for elemento in milista:
-    print(elemento)
-
-for i, elemento in enumerate(milista):
-    print(i)
-    print(elemento)
-
-for i in range(len(milista)):
-    print(i)
-    print(milista[i])
-
-# prueba
+if __name__ == "__main__":
+    main()

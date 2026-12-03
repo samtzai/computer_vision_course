@@ -1,88 +1,114 @@
-# -*- coding: utf-8 -*-
-__author__ = 106360
+"""Práctica 4 · Filtrado morfológico (t02_filtrado_morfologico.py).
 
-from pathlib import Path
+Grupo: ________    Integrantes: ________________________________
 
-import cv2
-import numpy as np
-import skimage
-import skimage.morphology
-from matplotlib import pyplot as plt
+Erosión, dilatación, apertura y cierre en imágenes binarias y en niveles de gris.
 
-from src.exercise_01.t01_load_image import visualizar_imagen, visualizar_imagenes
+Cómo ejecutarlo:
+    uv run python -m src.exercise_04.t02_filtrado_morfologico --list
+    uv run python -m src.exercise_04.t02_filtrado_morfologico --test do_test_gray_morphology
 
-file_histo = "./data/histograma/cerebro_1.jpg"
-file_thres = "./data/histograma/bookpage.jpg"
-file_7seg = "./data/histograma/Segmentos7.jpg"
+Responde a cada pregunta en su bloque ``Respuesta:``.
+Las figuras se guardan en ``outs/exercise_04/``.
+"""
 
-file_mariposa = "./data/morfologicos/mariposa.jpg"
-file_mariposa_noisy = "./data/morfologicos/mariposa_noisy.jpg"
+import skimage.color
+import skimage.filters
+from skimage.morphology import closing, disk, footprint_rectangle  # noqa: F401  (para el alumno)
 
-file_sudoku = "./data/morfologicos/sudoku.jpg"
-file_windows = "./data/morfologicos/windows.jpg"
+from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagenes
+from src.utils.cli import ejecutar, esperar_usuario
 
-output_folder = Path(__file__).parent.parent.parent / "outs" / Path(__file__).parent.name
-output_folder.mkdir(exist_ok=True, parents=True)
+file_sudoku = data_path("morfologicos", "sudoku.jpg")
+file_windows = data_path("morfologicos", "windows.jpg")
+
+output_folder = output_dir(__file__)
+
+
+def sudoku_binario():
+    """Devuelve la imagen sudoku en gris y su binarización adaptativa (dígitos = True)."""
+    image_gray = cargar_imagen(file_sudoku, as_gray=True)
+    img_threshold = skimage.filters.threshold_local(image_gray, 65, offset=0)
+    return image_gray, image_gray < img_threshold
 
 
 def do_test_binary_morphology_filter_1():
-    image_gray = skimage.color.rgb2gray(skimage.io.imread(file_sudoku))
-    img_threshold = skimage.filters.threshold_local(image_gray, 65, offset=0)
-    image_binary_adaptive = image_gray < img_threshold
-    visualizar_imagenes([image_gray, image_binary_adaptive], ["orig", "binary"], 2, 1)
+    """Erosión, dilatación, apertura y cierre sobre una imagen binaria.
 
-    """
-    NOMBRE:
+    Ejercicio P04.07
     TODO:
-        Sobre la imagen binaria hacer lo siguiente:
-        -  Aplicar un  filtro de erosión con tres tamaños de elemento estructural, incluyendo elementos rectangulares
-        -  Aplicar un  filtro de dilatación con tres tamaños de elemento estructural, incluyendo elementos rectangulares
-        -  Aplicar un  filtro de apertura con tres tamaños de elemento estructural, incluyendo elementos rectangulares
-        -  Aplicar un  filtro de cierre con tres tamaños de elemento estructural, incluyendo elementos rectangulares
-        - Guardar las imágenes en  en directorio out de la práctica como binary_morphology_filter_2_XXX.png    
-        Respuesta:
+        Sobre la imagen binaria aplica, con tres tamaños de elemento estructural (incluyendo
+        elementos rectangulares, footprint_rectangle((alto, ancho)), y discos, disk(r)):
+        - un filtro de erosión,
+        - un filtro de dilatación,
+        - un filtro de apertura,
+        - un filtro de cierre.
+        Guarda las imágenes en outs/exercise_04/binary_morphology_filter_1_XXX.png
+
+    Respuesta:
+        (Describe el efecto de cada operación y del tamaño/forma del elemento estructural.)
     """
+    image_gray, image_binary_adaptive = sudoku_binario()
+    visualizar_imagenes([image_gray, image_binary_adaptive], ["orig", "binary"], 2, 1)
 
 
 def do_test_gray_morphology():
-    """
-    NOMBRE:
-    TODO:
-        Una de las aplicaciones de las operaciones morfológicas enos permiten aislar el valor del fondo, es decir la iluminación no homogenea de la imagen.
-        Esta operación consiste en restarle a una imagen una operación morfológica de ella misma con un elemento estructural grande.
-        Revisa el código y prueba sus efectos con distintos tipos de elemento esturctural (distinto tamaño y distinta forma (p.e tamaño 1,9 y tamaño 9,1))
-        Respuesta:
-    """
+    """Morfología en gris: estimación y corrección de la iluminación no homogénea.
 
-    image_gray = skimage.color.rgb2gray(skimage.io.imread(file_sudoku))
-    imagen_opening = skimage.morphology.dilation(image_gray, np.ones((9, 9)))
-    imagen_removal = image_gray / (imagen_opening + 0.001)
+    Ejercicio P04.08
+    TODO:
+        Las operaciones morfológicas permiten aislar el fondo (la iluminación no homogénea).
+        Un cierre con un elemento estructural grande elimina los dígitos oscuros y deja sólo
+        el fondo; dividiendo (o restando) la imagen por ese fondo se corrige la iluminación.
+        Revisa el código y prueba distintos elementos estructurales (tamaños y formas, p. ej.
+        footprint_rectangle((1, 9)) y footprint_rectangle((9, 1))).
+        Guarda las figuras en outs/exercise_04/gray_morphology_XXX.png
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+    """
+    image_gray = cargar_imagen(file_sudoku, as_gray=True)
+    imagen_fondo = closing(image_gray, footprint_rectangle((9, 9)))
+    imagen_corregida = image_gray / (imagen_fondo + 0.001)
 
     visualizar_imagenes(
-        [image_gray, imagen_opening, imagen_removal], ["orig", "opening", "corregida"], 3, 1
+        [image_gray, imagen_fondo, imagen_corregida],
+        ["orig", "fondo (cierre 9x9)", "corregida"],
+        3,
+        1,
+        save_figure=True,
+        figure_save_path=output_folder / "gray_morphology_cierre_9x9.png",
     )
 
 
 def do_test_binary_morphology_filter_2():
-    image_gray = skimage.color.rgb2gray(skimage.io.imread(file_sudoku))
-    img_threshold = skimage.filters.threshold_local(image_gray, 65, offset=0)
-    image_binary_adaptive = image_gray < img_threshold
+    """Cadena de filtros morfológicos para aislar dígitos y retícula del sudoku.
+
+    Ejercicio P04.09
+    TODO:
+        Sobre la imagen binaria, diseña la cadena de filtros más adecuada para quedarte sólo
+        con los números del sudoku y la retícula. Recuerda que puedes combinar resultados de
+        distintos filtros con operaciones lógicas.
+        - Explica el proceso.
+        - ¿Ayuda aplicar filtros morfológicos en niveles de gris antes del umbralizado?
+        Guarda las imágenes en outs/exercise_04/binary_morphology_filter_2_XXX.png
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+    """
+    image_gray, image_binary_adaptive = sudoku_binario()
     visualizar_imagenes([image_gray, image_binary_adaptive], ["orig", "binary"], 2, 1)
 
-    """
-    NOMBRE:
-    TODO:
-        Sobre la imagen binaria diseñar la cadena de filtros más adecuada que permita quedarnos sólamente con los números del sudoku y la retícula
-        Recodrad que podéis aplicar operaciones lógicas a los resultados de distintos filtros para combinarlos.
-        - Explicar el proceso
-        - Guardar las imágenes en el directorio out de la práctica como: binary_morphology_filter_2_XXX.png
-        - Si queréis podéis también trabajar sobre la imagen en gris original antes de realizar el threshold. 
-        ¿Podría ayudar el aplicar filtros morfológicos en niveles de gris antes de aplicar el threshold?
-        Respuesta:
 
-    """
-
+TESTS = {
+    f.__name__: f
+    for f in (
+        do_test_binary_morphology_filter_1,
+        do_test_gray_morphology,
+        do_test_binary_morphology_filter_2,
+    )
+}
 
 if __name__ == "__main__":
-    do_test_gray_morphology()
-    # do_test_binary_morphology_filter_1()
+    ejecutar(TESTS, por_defecto=["do_test_gray_morphology"])
+    esperar_usuario()

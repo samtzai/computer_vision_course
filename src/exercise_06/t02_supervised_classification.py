@@ -1,369 +1,138 @@
-# -*- coding: utf-8 -*-
-import numpy
-from mpl_toolkits.mplot3d import Axes3D
-from sklearn.cluster import KMeans
-from sklearn.naive_bayes import GaussianNB
+"""Práctica 6 (opcional) · Clasificación supervisada con kNN (t02_supervised_classification.py).
+
+Grupo: ________    Integrantes: ________________________________
+
+Práctica de ampliación: se hace si el calendario lo permite.
+Se entrena un clasificador con dos imágenes etiquetadas (clase A: círculos y cuadrados;
+clase B: estrellas) y se clasifican los objetos de una tercera imagen.
+
+Cómo ejecutarlo:
+    uv run python -m src.exercise_06.t02_supervised_classification --list
+    uv run python -m src.exercise_06.t02_supervised_classification --test do_test_knn
+
+Responde a cada pregunta en su bloque ``Respuesta:``.
+Las figuras se guardan en ``outs/exercise_06/``.
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import OneHotEncoder
 
-__author__ = 106360
+from src.exercise_05.t02_feature_extraction import extraer_descriptores
+from src.utils import cargar_imagen, data_path, output_dir
+from src.utils.cli import ejecutar, esperar_usuario
+from src.utils.viz import mostrar
 
-import matplotlib.patches as mpatches
-import matplotlib.pyplot as plt
-import pandas as pd
-import skimage
-import skimage.io
-from skimage import data
-from skimage.color import label2rgb
-from skimage.filters import threshold_otsu
-from skimage.measure import label, regionprops
-from skimage.morphology import closing, square
-from skimage.segmentation import clear_border
+file_geometrias = data_path("color", "geometrias.png")
+file_geometrias_reescalada = data_path("color", "geometrias_rescalada.png")
+file_geometrias_circulo_cuadrado = data_path("color", "geometrias_circulos_cuadrados.png")
+file_geometrias_estrellas = data_path("color", "geometrias_estrellas.png")
 
-from src.exercise_01.t01_load_image import visualizar_imagen, visualizar_imagenes
+output_folder = output_dir(__file__)
 
-from pathlib import Path
-
-output_folder = Path(__file__).parent.parent.parent / "outs" / Path(__file__).parent.name
-output_folder.mkdir(exist_ok=True, parents=True)
+CLASES = ["círculo/cuadrado", "estrella"]
 
 
-file_geometrias = "./data/color/geometrias.png"
-file_geometrias_reescalada = "./data/color/geometrias_rescalada.png"
-file_geometrias_circulo_cuadrado = "./data/color/geometrias_circulos_cuadrados.png"
-file_geometrias_estrellas = "./data/color/geometrias_estrellas.png"
+def preparar_entrenamiento():
+    """Devuelve X_train (n_muestras, n_descriptores) e y_train (n_muestras,) con clases 0/1."""
+    _, desc_a = extraer_descriptores(cargar_imagen(file_geometrias_circulo_cuadrado))
+    _, desc_b = extraer_descriptores(cargar_imagen(file_geometrias_estrellas))
+    x_train = np.vstack((desc_a.to_numpy(dtype=float), desc_b.to_numpy(dtype=float)))
+    y_train = np.concatenate((np.zeros(len(desc_a), dtype=int), np.ones(len(desc_b), dtype=int)))
+    return x_train, y_train
 
 
-def extract_geometrical_features(image_rgb):
-    # SEGMENTAMOS LA IMAGEN
-    # visualizar_imagen(image_rgb,'Imagen_Original')
+def clasificar_imagen(model, file_test, nombre_figura, scaler=None):
+    """Entrena ``model``, clasifica los objetos de ``file_test`` y pinta el resultado."""
+    x_train, y_train = preparar_entrenamiento()
+    image_rgb = cargar_imagen(file_test)
+    label_image, desc_test = extraer_descriptores(image_rgb)
+    x_test = desc_test.to_numpy(dtype=float)
 
-    image_gray = skimage.color.rgb2gray(image_rgb)
-    image_binary = image_gray > 0.1
-    image_binary_filtered = skimage.morphology.binary_closing(image_binary)
-    # visualizar_imagen(image_binary_filtered, 'Imagen binaria')
+    if scaler is not None:
+        x_train = scaler.fit_transform(x_train)
+        x_test = scaler.transform(x_test)
 
-    # label image regions
-    label_image = label(image_binary_filtered)
-    image_label_overlay = label2rgb(label_image, image=image_rgb)
+    model.fit(x_train, y_train)  # ENTRENAMIENTO
+    y_prediccion = model.predict(x_test)  # CLASIFICACIÓN
+    print("Clase predicha por objeto:", [CLASES[c] for c in y_prediccion])
+
+    predicted_label_image = np.zeros_like(label_image)
+    for blob_index, clase in zip(desc_test.index, y_prediccion, strict=True):
+        predicted_label_image[label_image == blob_index] = clase + 1  # 0 = fondo
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    ax.imshow(image_label_overlay)
-
-    # EXTRAEMOS DESCRIPTORES
-    lista_descriptores = []
-    for region in regionprops(label_image):
-        if region.area >= 10:
-            # draw rectangle around segmented coins
-            minr, minc, maxr, maxc = region.bbox
-            rect = mpatches.Rectangle(
-                (minc, minr), maxc - minc, maxr - minr, fill=False, edgecolor="red", linewidth=2
-            )
-            ax.add_patch(rect)
-
-            lista_descriptores.append(
-                [region.label, region.area, region.extent, region.solidity, region.eccentricity]
-            )
-
+    ax.imshow(image_rgb)
+    ax.imshow(predicted_label_image, alpha=0.6, cmap="brg")
+    ax.set_title("1 = círculo/cuadrado, 2 = estrella")
     ax.set_axis_off()
-    plt.tight_layout()
-    plt.show()
-
-    # Pandas es una librería para manejo de datos.
-    pandas_dataframe_descriptores = pd.DataFrame.from_records(
-        lista_descriptores,
-        columns=["Label", "Area", "Extent", "Solidity", "Eccentricity"],
-        index="Label",
-    )
-    print(pandas_dataframe_descriptores)
-
-    # ,LA IMAGEN LABEL Y LOS DESCRIPTORES
-
-    return label_image, pandas_dataframe_descriptores
+    fig.tight_layout()
+    fig.savefig(output_folder / f"{nombre_figura}.png", dpi=150)
+    mostrar()
+    return y_prediccion
 
 
 def do_test_knn():
-    """
-    Nombre:
+    """kNN entrenado con círculos/cuadrados (clase A) y estrellas (clase B).
+
+    Ejercicio P06.04
     TODO:
-        En esta función se extraen las características geométricas de los diferentes blobs de dos imágenes.
-        En la primera imagen tenemos circulos y cuadrados. --> Clase A
-        En la segunda tenemos distintos tipos de estrellas. --> Clase B
-        Vamos a crear un clasificador supervisado que separe en estos dos clases --> KNN
-        Analizad el código porque será el punto de partida de los ejercicios siguientes.
+        Se extraen los descriptores geométricos de los blobs de dos imágenes:
+        círculos y cuadrados (clase A) y estrellas (clase B), y se entrena un kNN.
+        Analiza el código: es el punto de partida de los ejercicios siguientes.
+        ¿Qué forma tienen X_train e y_train? ¿Qué es la codificación one-hot y cuándo hace falta?
 
+    Respuesta:
+        (Escribe aquí tu respuesta.)
     """
-    # IMAGEN COMPLETA
-    image_rgb_geometria_completa = skimage.io.imread(file_geometrias)
-    label_image_completa, pandas_dataframe_descriptores_completa = extract_geometrical_features(
-        image_rgb_geometria_completa
-    )
-    blob_indexes_completa = pandas_dataframe_descriptores_completa.index
-    array_descriptores_completa_ = numpy.array(pandas_dataframe_descriptores_completa)
+    # Con más de dos clases, la clase suele codificarse como vector one-hot:
+    # clase 0 = [1, 0], clase 1 = [0, 1]; (perro, gato, oso) = [1,0,0], [0,1,0], [0,0,1].
+    # scikit-learn acepta directamente etiquetas enteras, así que aquí sólo lo mostramos.
+    _, y_train = preparar_entrenamiento()
+    print(OneHotEncoder(sparse_output=False).fit_transform(y_train.reshape(-1, 1))[:3])
 
-    # IMAGEN CLASE A
-    image_rgb_geometria_clase_a = skimage.io.imread(file_geometrias_circulo_cuadrado)
-    label_image_clase_a, pandas_dataframe_descriptores_clase_a = extract_geometrical_features(
-        image_rgb_geometria_clase_a
-    )
-    blob_indexes_clase_a = pandas_dataframe_descriptores_clase_a.index
-    array_descriptores_clase_a_ = numpy.array(pandas_dataframe_descriptores_clase_a)
-
-    # IMAGEN CLASE B
-    image_rgb_geometria_clase_b = skimage.io.imread(file_geometrias_estrellas)
-    label_image_clase_b, pandas_dataframe_descriptores_clase_b = extract_geometrical_features(
-        image_rgb_geometria_clase_b
-    )
-    blob_indexes_clase_b = pandas_dataframe_descriptores_clase_a.index
-    array_descriptores_clase_b_ = numpy.array(pandas_dataframe_descriptores_clase_b)
-
-    # Preparación de datos. En clasificación supervisada necesitamos tener pares de datos X (descriptores),Y (clase a la que pertenece)
-    # para 'enseñar al sistema'
-    # X tiene tamaño (n_samples,n_features)
-    # Y tiene el tamaño (n_samples,n_clases). Normalmente la clase está codificada como un vector si tenemos dos clases, la cero es:
-    # Clase 0 = [1,0], clase 1 = [0,1]
-    # Si tuvieramos tres clases (perro, gato, oso) = [1,0,0] [0,1,0] [0,0,1]
-
-    Y_clase_a = numpy.zeros((array_descriptores_clase_a_.shape[0], 1))
-    Y_clase_b = numpy.zeros((array_descriptores_clase_b_.shape[0], 1))
-    Y_clase_a[:] = 0
-    Y_clase_b[:] = 1
-    Y_train_n = numpy.vstack((Y_clase_a, Y_clase_b))
-    print(Y_train_n)
-
-    # Si en el problema tuvieramos más clases Y sería de tamño (n_samples,num_clases) ya que las clases se codifican con one_hot_encoder
-    onehot_encoder = OneHotEncoder(sparse=False)
-    Y_train_onehot_encoded = onehot_encoder.fit_transform(Y_train_n)
-    print(Y_train_onehot_encoded)
-    # No lo necesitamos ya que nuestro problema es binario (dos clases), pero es necesario para problemas con más de una clase
-
-    X_train = numpy.vstack((array_descriptores_clase_a_, array_descriptores_clase_b_))
-    Y_train = Y_train_onehot_encoded
-
-    # DISEÑO DEL CLASIFICADOR
-    from sklearn.neighbors import KNeighborsClassifier
-
-    knn = KNeighborsClassifier(n_neighbors=3)
-    # ENTRENAMIENTO
-    knn.fit(X_train, Y_train)
-    # CLASIFICACIÓN
-    Y_probabilidad = knn.predict_proba(array_descriptores_completa_)
-    Y_prediccion_hotencoded = knn.predict(array_descriptores_completa_)
-    Y_prediccion_label = numpy.argmax(Y_prediccion_hotencoded, axis=-1)
-    # o para recuperar el indice de las clases
-    print(Y_prediccion_label)
-
-    # Visualizar imagen
-    fig, ax = plt.subplots(figsize=(10, 6))
-    ax.imshow(image_rgb_geometria_completa)
-
-    # Corregimos los Labels
-    predicted_label_image = label_image_completa.copy()
-
-    for i in range(len(blob_indexes_completa)):
-        blob_index = blob_indexes_completa[i]
-        predicted_class = (
-            Y_prediccion_label[i] + 1
-        )  # (añadimos uno para usar el fondo como clase 0)
-        predicted_label_image[label_image_completa == blob_index] = predicted_class
-
-    ax.imshow(predicted_label_image)
-    ax.set_axis_off()
-    plt.tight_layout()
-    plt.show()
+    return clasificar_imagen(KNeighborsClassifier(n_neighbors=3), file_geometrias, "test_knn")
 
 
 def do_test_knn_1():
-    """
-    Nombre:
+    """kNN sobre datos con cambio de dominio (imagen reescalada).
+
+    Ejercicio P06.05
     TODO:
-        En este código hemos sustituido el fichero de testing de geometrías por otra imagen que ha sido reescalada.
-        Esto hace que el clasificador funcione sobre datos nunca vistos y en los que existe un cambio de dominio (los objetos son algo más grandes).
-        Esto hace que, al ser el área la característica más dominante, sea la que influya en el KNN.
-        Se pide:
-            Corrige la preponderancia del área mediante la normalización de los descriptores.
-                Se puede hacer manualmente o bien utilizando alguna de las funcionalidades de sklearn:
-                    https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.MinMaxScaler.html
-        Como siempre almacenar los resultados en /out/practica06_cancelada/test_knn_1_xxx.png
+        Ahora la imagen de test está reescalada: el clasificador trabaja con datos nunca vistos
+        y con cambio de dominio (objetos algo más grandes). Como el área es el descriptor de
+        mayor rango, domina las distancias del kNN.
+        Corrige la preponderancia del área normalizando los descriptores, a mano o con
+        sklearn.preprocessing.MinMaxScaler / StandardScaler (parámetro scaler de
+        clasificar_imagen).
+        Guarda los resultados en outs/exercise_06/test_knn_1_XXX.png
+
+    Respuesta:
+        (Compara el resultado con y sin normalizar y explica por qué cambia.)
     """
-    # IMAGEN COMPLETA
-    image_rgb_geometria_completa = skimage.io.imread(file_geometrias_reescalada)
-    label_image_completa, pandas_dataframe_descriptores_completa = extract_geometrical_features(
-        image_rgb_geometria_completa
+    return clasificar_imagen(
+        KNeighborsClassifier(n_neighbors=3), file_geometrias_reescalada, "test_knn_1_sin_normalizar"
     )
-    blob_indexes_completa = pandas_dataframe_descriptores_completa.index
-    array_descriptores_completa_ = numpy.array(pandas_dataframe_descriptores_completa)
-
-    # IMAGEN CLASE A
-    image_rgb_geometria_clase_a = skimage.io.imread(file_geometrias_circulo_cuadrado)
-    label_image_clase_a, pandas_dataframe_descriptores_clase_a = extract_geometrical_features(
-        image_rgb_geometria_clase_a
-    )
-    blob_indexes_clase_a = pandas_dataframe_descriptores_clase_a.index
-    array_descriptores_clase_a_ = numpy.array(pandas_dataframe_descriptores_clase_a)
-
-    # IMAGEN CLASE B
-    image_rgb_geometria_clase_b = skimage.io.imread(file_geometrias_estrellas)
-    label_image_clase_b, pandas_dataframe_descriptores_clase_b = extract_geometrical_features(
-        image_rgb_geometria_clase_b
-    )
-    blob_indexes_clase_b = pandas_dataframe_descriptores_clase_a.index
-    array_descriptores_clase_b_ = numpy.array(pandas_dataframe_descriptores_clase_b)
-
-    # Preparación de datos. En clasificación supervisada necesitamos tener pares de datos X (descriptores),Y (clase a la que pertenece)
-    # para 'enseñar al sistema'
-    # X tiene tamaño (n_samples,n_features)
-    # Y tiene el tamaño (n_samples,n_clases). Normalmente la clase está codificada como un vector si tenemos dos clases, la cero es:
-    # Clase 0 = [1,0], clase 1 = [0,1]
-    # Si tuvieramos tres clases (perro, gato, oso) = [1,0,0] [0,1,0] [0,0,1]
-
-    Y_clase_a = numpy.zeros((array_descriptores_clase_a_.shape[0], 1))
-    Y_clase_b = numpy.zeros((array_descriptores_clase_b_.shape[0], 1))
-    Y_clase_a[:] = 0
-    Y_clase_b[:] = 1
-    Y_train_n = numpy.vstack((Y_clase_a, Y_clase_b))
-    print(Y_train_n)
-
-    # Si en el problema tuvieramos más clases Y sería de tamño (n_samples,num_clases) ya que las clases se codifican con one_hot_encoder
-    onehot_encoder = OneHotEncoder(sparse=False)
-    Y_train_onehot_encoded = onehot_encoder.fit_transform(Y_train_n)
-    print(Y_train_onehot_encoded)
-    # No lo necesitamos ya que nuestro problema es binario (dos clases), pero es necesario para problemas con más de una clase
-
-    X_train = numpy.vstack((array_descriptores_clase_a_, array_descriptores_clase_b_))
-    Y_train = Y_train_onehot_encoded
-
-    # DISEÑO DEL CLASIFICADOR
-    from sklearn.neighbors import KNeighborsClassifier
-
-    knn = KNeighborsClassifier(n_neighbors=3)
-    # ENTRENAMIENTO
-    knn.fit(X_train, Y_train)
-    # CLASIFICACIÓN
-    Y_probabilidad = knn.predict_proba(array_descriptores_completa_)
-    Y_prediccion_hotencoded = knn.predict(array_descriptores_completa_)
-    Y_prediccion_label = Y_prediccion_hotencoded.dot(onehot_encoder.active_features_).astype(
-        int
-    )  # Truco para recuperar el indice de las clases
-    print(Y_prediccion_label)
-
-    # Visualizar imagen
-    fig, ax = plt.subplots(figsize=(10, 6))
-    ax.imshow(image_rgb_geometria_completa)
-
-    # Corregimos los Labels
-    predicted_label_image = label_image_completa.copy()
-
-    for i in range(len(blob_indexes_completa)):
-        blob_index = blob_indexes_completa[i]
-        predicted_class = (
-            Y_prediccion_label[i] + 1
-        )  # (añadimos uno para usar el fondo como clase 0)
-        predicted_label_image[label_image_completa == blob_index] = predicted_class
-
-    ax.imshow(predicted_label_image)
-    ax.set_axis_off()
-    plt.tight_layout()
-    plt.show()
 
 
 def do_test_knn_2():
-    """
-    Nombre:
+    """Cambio de clasificador (Naive Bayes u otro).
+
+    Ejercicio P06.06
     TODO:
-       SCIKIT-Learn permite cambiar el clasificador de forma muy sencilla.
-       Esto se hace simplemente generando un clasificador distinto en la llamada al constructor.
-       Repetid el ejercicio anterior utilizando un clasificador Naive Bayes (https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.GaussianNB.html#sklearn.naive_bayes.GaussianNB)
-       u otro que se os ocurra.
-       Como siempre almacenar los resultados en /out/practica06_cancelada/test_knn_1_xxx.png
+        scikit-learn permite cambiar el clasificador simplemente cambiando el constructor.
+        Repite el ejercicio anterior con un clasificador Naive Bayes
+        (sklearn.naive_bayes.GaussianNB) u otro que se te ocurra (árbol, SVM, random forest).
+        Guarda los resultados en outs/exercise_06/test_knn_2_XXX.png
+
+    Respuesta:
+        (Compara los clasificadores.)
     """
-    """
-    Nombre:
-    TODO:
-        En este código hemos sustituido el fichero de testing de geometrías por otra imagen que ha sido reescalada.
-        Esto hace que el clasificador funcione sobre datos nunca vistos y en los que existe un cambio de dominio (los objetos son algo más grandes).
-        Esto hace que, al ser el área la característica más dominante, sea la que influya en el KNN.
-        Se pide:
-            Corrige la preponderancia del área mediante la normalización de los descriptores.
-                Se puede hacer manualmente o bien utilizando alguna de las funcionalidades de sklearn:
-                    https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.MinMaxScaler.html
-        Como siempre almacenar los resultados en /out/practica06_cancelada/test_knn_1_xxx.png
-    """
-    # IMAGEN COMPLETA
-    image_rgb_geometria_completa = skimage.io.imread(file_geometrias_reescalada)
-    label_image_completa, pandas_dataframe_descriptores_completa = extract_geometrical_features(
-        image_rgb_geometria_completa
-    )
-    blob_indexes_completa = pandas_dataframe_descriptores_completa.index
-    array_descriptores_completa_ = numpy.array(pandas_dataframe_descriptores_completa)
 
-    # IMAGEN CLASE A
-    image_rgb_geometria_clase_a = skimage.io.imread(file_geometrias_circulo_cuadrado)
-    label_image_clase_a, pandas_dataframe_descriptores_clase_a = extract_geometrical_features(
-        image_rgb_geometria_clase_a
-    )
-    blob_indexes_clase_a = pandas_dataframe_descriptores_clase_a.index
-    array_descriptores_clase_a_ = numpy.array(pandas_dataframe_descriptores_clase_a)
 
-    # IMAGEN CLASE B
-    image_rgb_geometria_clase_b = skimage.io.imread(file_geometrias_estrellas)
-    label_image_clase_b, pandas_dataframe_descriptores_clase_b = extract_geometrical_features(
-        image_rgb_geometria_clase_b
-    )
-    blob_indexes_clase_b = pandas_dataframe_descriptores_clase_a.index
-    array_descriptores_clase_b_ = numpy.array(pandas_dataframe_descriptores_clase_b)
-
-    # Preparación de datos. En clasificación supervisada necesitamos tener pares de datos X (descriptores),Y (clase a la que pertenece)
-    # para 'enseñar al sistema'
-    # X tiene tamaño (n_samples,n_features)
-    # Y tiene el tamaño (n_samples,n_clases). Normalmente la clase está codificada como un vector si tenemos dos clases, la cero es:
-    # Clase 0 = [1,0], clase 1 = [0,1]
-    # Si tuvieramos tres clases (perro, gato, oso) = [1,0,0] [0,1,0] [0,0,1]
-
-    Y_clase_a = numpy.zeros((array_descriptores_clase_a_.shape[0], 1))
-    Y_clase_b = numpy.zeros((array_descriptores_clase_b_.shape[0], 1))
-    Y_clase_a[:] = 0
-    Y_clase_b[:] = 1
-    Y_train_n = numpy.vstack((Y_clase_a, Y_clase_b))
-    print(Y_train_n)
-
-    # Si en el problema tuvieramos más clases Y sería de tamño (n_samples,num_clases) ya que las clases se codifican con one_hot_encoder
-    onehot_encoder = OneHotEncoder(sparse=False)
-    Y_train_onehot_encoded = onehot_encoder.fit_transform(Y_train_n)
-    print(Y_train_onehot_encoded)
-    # No lo necesitamos ya que nuestro problema es binario (dos clases), pero es necesario para problemas con más de una clase
-
-    X_train = numpy.vstack((array_descriptores_clase_a_, array_descriptores_clase_b_))
-    Y_train = Y_train_onehot_encoded
-
-    # DISEÑO DEL CLASIFICADOR
-    from sklearn.neighbors import KNeighborsClassifier
-
-    model = GaussianNB()
-    # ENTRENAMIENTO
-    model.fit(X_train, Y_train[:, 1])
-    # CLASIFICACIÓN
-    Y_probabilidad = model.predict_proba(array_descriptores_completa_)
-    Y_prediccion = model.predict(array_descriptores_completa_).astype(int)
-
-    print(Y_prediccion)
-
-    # Visualizar imagen
-    fig, ax = plt.subplots(figsize=(10, 6))
-    ax.imshow(image_rgb_geometria_completa)
-
-    # Corregimos los Labels
-    predicted_label_image = label_image_completa.copy()
-
-    for i in range(len(blob_indexes_completa)):
-        blob_index = blob_indexes_completa[i]
-        predicted_class = Y_prediccion[i] + 1  # (añadimos uno para usar el fondo como clase 0)
-        predicted_label_image[label_image_completa == blob_index] = predicted_class
-
-    ax.imshow(predicted_label_image)
-    ax.set_axis_off()
-    plt.tight_layout()
-    plt.show()
-
+TESTS = {f.__name__: f for f in (do_test_knn, do_test_knn_1, do_test_knn_2)}
 
 if __name__ == "__main__":
-    do_test_knn_2()
+    ejecutar(TESTS, por_defecto=["do_test_knn"])
+    esperar_usuario()

@@ -1,115 +1,114 @@
-# -----------------------
-#    Date = 17/07/2018
-#  Author = 106376
-# Project = code
-# -----------------------
+"""Práctica 3 · Umbralizado en niveles de gris (t02_umbralizado_niveles_gris.py).
 
-import matplotlib.pyplot as plt
+Grupo: ________    Integrantes: ________________________________
+
+Umbral manual, umbral de Otsu y umbral local (adaptativo).
+
+Cómo ejecutarlo:
+    uv run python -m src.exercise_03.t02_umbralizado_niveles_gris --list
+    uv run python -m src.exercise_03.t02_umbralizado_niveles_gris --test do_test06
+
+Responde a cada pregunta en su bloque ``Respuesta:``.
+Las figuras se guardan en ``outs/exercise_03/``.
+"""
+
 import numpy as np
-import skimage
-import skimage.io
 from skimage.filters import threshold_local, threshold_otsu
 
-from src.exercise_01.t01_load_image import visualizar_imagen
-from pathlib import Path
+from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagen
+from src.utils.cli import ejecutar, esperar_usuario
 
-output_folder = Path(__file__).parent.parent.parent / "outs" / Path(__file__).parent.name
-output_folder.mkdir(exist_ok=True, parents=True)
+file_7seg = data_path("histograma", "Segmentos7.jpg")
+file_sudoku = data_path("morfologicos", "sudoku.jpg")
 
-file_histo = "./data/histograma/cerebro_1.jpg"
-file_thres = "./data/histograma/bookpage.jpg"
-file_7seg = "./data/histograma/Segmentos7.jpg"
+output_folder = output_dir(__file__)
 
-file_mariposa = "./data/morfologicos/mariposa.jpg"
-file_mariposa_noisy = "./data/morfologicos/mariposa_noisy.jpg"
 
-file_sudoku = "./data/morfologicos/sudoku.jpg"
-file_windows = "./data/morfologicos/windows.jpg"
-
-file_bodegon = "./data/color/bodegon.png"
+def cargar_7segmentos() -> np.ndarray:
+    """Carga la imagen del display de 7 segmentos en gris, con valores 0-255."""
+    img = cargar_imagen(file_7seg)
+    if img.ndim == 3:
+        img = img[:, :, 0]  # nos quedamos sólo con el canal 0
+    return img.astype(float)
 
 
 def do_test05():
-    """
-    NOMBRE:
-    TODO:
-        Comentar qué hace el código.
-        Ver el efecto de variar el valor de threshold en la imagen
-        Guardar la mejor imagen resultante en: /out/practica03/fig_test05_nombrexx.png
-        Respuesta:
-    """
+    """Umbralizado manual.
 
-    img_in = skimage.io.imread(file_7seg, as_gray=True)
-    # Nos quedamos sólo con canal 0
-    img_in = img_in[:, :, 0]
+    Ejercicio P03.05
+    TODO:
+        Comenta qué hace el código. Observa el efecto de variar th_value.
+        Guarda la mejor imagen en outs/exercise_03/fig_test05.png
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+    """
+    img_in = cargar_7segmentos()
     visualizar_imagen(img_in, "7 segmentos")
 
-    # 1. Manual
     th_value = 10
     binary_image = img_in > th_value
-    visualizar_imagen(binary_image, "7 segmentos binarizada con threshold %.2f" % th_value)
+    visualizar_imagen(binary_image, f"7 segmentos binarizada con threshold {th_value:.2f}")
 
 
 def do_test06():
-    """
-    NOMBRE:
-    TODO:
-        Comentar qué hace el código.
-        Ver el efecto de variar el valor de threshold en la imagen
-        Guardar la mejor imagen resultante en: /out/practica03/fig_test06_nombrexx.png
-        Respuesta:
-    """
+    """Umbralizado de Otsu.
 
-    img_in = skimage.io.imread(file_7seg, as_gray=True)
-    # Nos quedamos sólo con canal 0
-    img_in = img_in[:, :, 0]
+    Ejercicio P03.06
+    TODO:
+        Comenta qué hace el código. ¿Cómo elige Otsu el umbral a partir del histograma?
+        Guarda la mejor imagen en outs/exercise_03/fig_test06.png
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+    """
+    img_in = cargar_7segmentos()
     visualizar_imagen(img_in, "7 segmentos")
 
-    # 2. Metodo Otsu:
-
     th_value_otsu = threshold_otsu(img_in)
-
     binary_image = img_in > th_value_otsu
     visualizar_imagen(
-        binary_image, "7 segmentos binarizada con threshold otsu %.2f" % th_value_otsu
+        binary_image, f"7 segmentos binarizada con threshold otsu {th_value_otsu:.2f}"
     )
 
 
 def do_test07():
-    """
-    NOMBRE:
-    TODO:
-        Comentar qué hace el código.
-        Ver el efecto de variar el valor de threshold en la imagen
-        Visualiza y guarda la imagen contenida en local_thres. ¿Qué representa esta imagen?
-        Guardar la mejor imagen resultante en: /out/practica03/fig_test07_nombrexx.png
-        Respuesta:
-    """
+    """Umbralizado local (adaptativo).
 
-    img_in = skimage.io.imread(file_7seg, as_gray=True)
-    # Nos quedamos sólo con canal 0
-    img_in = img_in[:, :, 0]
+    Ejercicio P03.07
+    TODO:
+        Comenta qué hace el código y el efecto de block_size y offset.
+        Visualiza y guarda la imagen local_thresh. ¿Qué representa?
+        Guarda la mejor imagen en outs/exercise_03/fig_test07.png
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+    """
+    img_in = cargar_7segmentos()
     visualizar_imagen(img_in, "7 segmentos")
 
-    # # 3. Metodo Threshold local:
     local_thresh = threshold_local(img_in, block_size=101, offset=10)
     binary_local = img_in > local_thresh
     visualizar_imagen(binary_local, "7 segmentos binarizada con threshold local")
 
 
 def do_test08():
-    """
-    NOMBRE:
+    """Segmentación de los dígitos del sudoku.
+
+    Ejercicio P03.08
     TODO:
-        Con la imagen sudoku.jpg y los métodos anteriores conseguir segmentar la imagen lo mejor posible para separar dígitos de fondo.
-        Explicar las ventajas e inconvenientes de cada método.
-        Guardar la mejor imagen resultante en: /out/practica03/fig_test08_nombrexx.png
-        Respuesta:
+        Con la imagen sudoku.jpg (file_sudoku) y los métodos anteriores, segmenta la imagen
+        lo mejor posible para separar los dígitos del fondo.
+        Explica las ventajas e inconvenientes de cada método.
+        Guarda la mejor imagen en outs/exercise_03/fig_test08.png
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
     """
 
+
+TESTS = {f.__name__: f for f in (do_test05, do_test06, do_test07, do_test08)}
 
 if __name__ == "__main__":
-    do_test05()
-    # do_test06()
-    # do_test07()
-    # do_test08()
+    ejecutar(TESTS, por_defecto=["do_test05"])
+    esperar_usuario()

@@ -1,31 +1,45 @@
-# -*- coding: utf-8 -*-
-__author__ = "mi_nombre_aqui"
+"""Práctica 1 · Plantilla del estudiante (t01_plantilla_estudiante.py).
 
+Grupo: ________    Integrantes: ________________________________
+
+Cómo ejecutarlo:
+    uv run python -m src.exercise_01.t01_plantilla_estudiante
+
+Ejercicio P01.03
+TODO:
+    Modifica este script para que:
+      1. Cargue cualquier otra imagen de ``data/`` (o una tuya, copiada en ``data/``).
+      2. Escriba por pantalla el valor del píxel fila=30, columna=50.
+      3. Muestre la imagen con vuestro nombre (o grupo) y el valor del píxel en el título.
+      4. Guarde la figura en ``outs/exercise_01/figura_prueba.png``.
+    Después haz commit y push de ``src/`` y ``outs/`` a vuestro repositorio.
+
+Respuesta:
+    (Explica qué imagen has elegido, qué valor tiene el píxel (30, 50) y qué significa.)
 """
-Date = 17/07/2018
-Author = xxxxxxx
-Project = Práctica 01, principios de python
-"""
-from pathlib import Path
 
-from .t01_load_image import cargar_imagen, visualizar_imagen
+from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagen
 
-if __name__ == "__main__":
-    """
-       TODO: Modifica el script para que cargue una imagen cualquiera y guarda la figura que se 
-       visualiza incluyendo en el título el nombre de estudiante
-        	Escribir por pantalla el valor del píxel fila=30, columna=50 de la imagen.
-        	Pintar la imagen con el nombre del estudiante y el valor del pixel en el título y almacenar la figura generada en el directorio de salida
-        	Sube el código y las imágenes generadas a tu repositorio de código.
-    """
-    output_folder = Path(__file__).parent.parent.parent / "outs" / Path(__file__).parent.name
-    output_folder.mkdir(exist_ok=True, parents=True)
+FILA, COLUMNA = 30, 50
+NOMBRE_ESTUDIANTE = "Nombre Apellido"  # TODO: pon aquí vuestro nombre o grupo
 
-    file_path = "./data/underwater/Ancuti01.png"
-    imagen_rgb = cargar_imagen(file_path)
+
+def main() -> None:
+    output_folder = output_dir(__file__)
+
+    # TODO: cambia la imagen por otra
+    imagen_rgb = cargar_imagen(data_path("underwater", "Ancuti01.png"))
+
+    # TODO: lee y escribe por pantalla el valor del píxel (FILA, COLUMNA)
+    valor_pixel = None
+
     visualizar_imagen(
         imagen_rgb,
-        titulo="Artzai",
+        titulo=f"{NOMBRE_ESTUDIANTE} - píxel ({FILA},{COLUMNA}) = {valor_pixel}",
         save_figure=True,
-        figure_save_path=output_folder / "t02_image_out_exercise_02.png",
+        figure_save_path=output_folder / "figura_prueba.png",
     )
+
+
+if __name__ == "__main__":
+    main()

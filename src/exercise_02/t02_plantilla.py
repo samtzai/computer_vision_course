@@ -1,67 +1,80 @@
-# -*- coding: utf-8 -*-
-__author__ = "mi_nombre_aqui"
+"""Práctica 2 · Trabajo de Barrio Sésamo (t02_plantilla.py).
 
-import matplotlib.pyplot as plt
-import numpy as np
-import skimage, skimage.io
-from src.exercise_01.t01_load_image import visualizar_imagen
-from pathlib import Path
+Grupo: ________    Integrantes: ________________________________
 
-file_img_01 = "./data/color/barrio_sesamo.jpg"
-file_img_02 = "./data/color/espinete.jpg"
+Cómo ejecutarlo:
+    uv run python -m src.exercise_02.t02_plantilla
 
-output_folder = Path(__file__).parent.parent.parent / "outs" / Path(__file__).parent.name
-output_folder.mkdir(exist_ok=True, parents=True)
+Responde a cada pregunta en su bloque ``Respuesta:``.
+Las figuras se guardan en ``outs/exercise_02/``.
+"""
+
+from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagen
+from src.utils.cli import ejecutar
+
+file_img_01 = data_path("color", "barrio_sesamo.jpg")
+file_img_02 = data_path("color", "espinete.jpg")
+
+output_folder = output_dir(__file__)
+
 
 def integrar_a_espinete():
-    img_grupo = skimage.io.imread(file_img_01)
-    img_espinete = skimage.io.imread(file_img_02)
+    """Canales de color, slicing de caras e integración de Espinete en la foto de grupo.
+
+    Ejercicio P02.10
+    TODO:
+        Sobre la imagen de grupo, extrae los tres canales de color y píntalos por separado.
+        Analiza la relación entre la imagen de gris de cada canal R, G y B y su color.
+        Guarda los tres canales (fig_espinete_r.png, fig_espinete_g.png, fig_espinete_b.png).
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+
+    Ejercicio P02.11
+    TODO:
+        Pon a cero todos los canales menos uno y pinta la imagen resultante.
+        Repite con las tres combinaciones posibles (fig_espinete_r2.png, ...).
+
+    Respuesta:
+        (Escribe aquí tu respuesta.)
+
+    Ejercicio P02.12
+    TODO:
+        Mediante slicing, extrae las caras de Coco, Epi, Blas y Triki y visualiza cada cara
+        en un subplot (usa visualizar_imagenes). Guarda la figura (fig_caras.png).
+
+    Respuesta:
+        (Indica las coordenadas que has usado y cómo las has obtenido.)
+
+    Ejercicio P02.13
+    TODO:
+        Espinete no está en la foto de grupo: inclúyelo mediante slicing y guarda la figura
+        (fig_espinete_grupo.png).
+        Bonus: pégalo sin su fondo blanco usando una máscara (como en do_test09):
+          1. Calcula la imagen binaria con los píxeles de Espinete que no son blancos.
+          2. Multiplica esta máscara por la imagen de Espinete.
+          3. Suma el resultado a la imagen de grupo (con slicing), tras anular esa zona.
+        También puede hacerse con bucles for píxel a píxel (más lento).
+
+    Respuesta:
+        (Explica el algoritmo desarrollado.)
+    """
+    img_grupo = cargar_imagen(file_img_01)
+    img_espinete = cargar_imagen(file_img_02)
 
     visualizar_imagen(img_grupo, titulo="imagen grupo")
     visualizar_imagen(img_espinete, titulo="imagen espinete")
 
-    """
-        NOMBRE:
-        TODO:        
-            Sobre la imagen de grupo
-            Extraer los tres canales de color y pintarles por separado. 
-            Guarda los tres canales de color por separado
-    """
+    # P02.10 TODO
+    # visualizar_imagen(canal_R, titulo="???", save_figure=True,
+    #                   figure_save_path=output_folder / "fig_espinete_r.png")
 
-    # visualizar_imagen(canal_R, titulo='???', save_figure = True, figure_save_path = output_folder / 'fig_espinete_r.png')
-    # visualizar_imagen(canal_G, titulo='???', save_figure = True, figure_save_path = output_folder / 'fig_espinete_g.png')
-    # visualizar_imagen(canal_B, titulo='???', save_figure = True, figure_save_path = output_folder / 'fig_espinete_b.png')
+    # P02.11 TODO
+    # P02.12 TODO
+    # P02.13 TODO
 
-    """
-        NOMBRE:
-        TODO:
-            Sobre la imagen de grupo
-            Pon a cero todos los canales menos uno y pinta la imagen resultante.
-            Repite con las tres combinaciones posibles. 
-    """
 
-    # visualizar_imagen(canal_R, titulo='???', save_figure = True, figure_save_path = output_folder / 'fig_espinete_r2.png')
-    # visualizar_imagen(canal_G, titulo='???', save_figure = True, figure_save_path = output_folder / 'fig_espinete_g2.png')
-    # visualizar_imagen(canal_B, titulo='???', save_figure = True, figure_save_path = output_folder / 'fig_espinete_b2.png')
-
-    """
-        NOMBRE:
-        TODO:
-            Mediante slicing, extraer las caras de coco, epi, blas y triki y visualizar cada cara en un subplot.
-            Graba las figuras resultantes
-    """
-
-    """
-        NOMBRE:
-        TODO:
-            Espinete (al que no conocéis igual), no se encuentra en la foto de grupo, tratad de incluirle mediante slicing y visualizar la foto
-            Bonus: Pega a Espinete de forma elegante mediante el uso de las máscaras que hemos usado en el otro script.
-            Graba las figuras resultantes
-            Explica el algoritmo desarrollado
-            Respuesta:
-    """
-
+TESTS = {"integrar_a_espinete": integrar_a_espinete}
 
 if __name__ == "__main__":
-    integrar_a_espinete()
-    # input()
+    ejecutar(TESTS)
