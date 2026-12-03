@@ -1,33 +1,34 @@
 [project]
-name = "computer_vision_class"
-description = "A cool introductory practice to learn the basics for classical computer vision"
+name = "computer_vision_course"
+description = "Prácticas de visión por computador clásica (UPV/EHU): de los píxeles a las CNN"
 readme = "README.md"
-requires-python = "==3.12.*"
-version = "0.0.3"
+requires-python = ">=3.11"
+version = "0.1.0"
 
 dependencies = [
-    "numpy>=1.21.2",
-    # "torch",
-    # "torchvision",
-    # "opencv-python",
-    "python-dotenv",
-    # "pytorch_lightning",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-image>=0.25",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
     "pandas",
-    "scikit-learn",
-    "matplotlib",
-    "seaborn",
-    "scikit-image",
-    "albumentations",
+    "opencv-python-headless",
+    "torch",
+    "torchvision",
     "tqdm",
-    "pytest",
-    "ruff",
-    "tensorflow"
+    "python-dotenv",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
 
-
+########################## Tool Configuration ##########################
 [tool.ruff]
 line-length = 100
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [
@@ -42,6 +43,20 @@ select = [
     "NPY",  # NumPy-specific rules
 ]
 ignore = [
-    "C901",  # Too complex 
-    "PD901", # Avoid using df for DataFrames
+    "C901",  # Too complex
+    "N806",  # Variables en mayúscula (M, N, X, Y) habituales en visión/ML
+    "N803",  # Argumentos en mayúscula (image_RGB) por coherencia didáctica
+    "E501",  # Docstrings didácticos largos en español
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"src/exercise_08/t0*_CNN.py" = ["N999"]  # nombres históricos de la práctica
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

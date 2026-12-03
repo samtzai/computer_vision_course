@@ -166,5 +166,13 @@ cython_debug/
 # .vscode/
 
 # Custom Files
-# outs/
+# outs/: las figuras de outs/exercise_XX/ SÍ se suben (son parte de la entrega de la práctica).
+# Se ignoran sólo artefactos pesados o regenerables.
+outs/**/*.pt
+outs/**/*.pth
+outs/**/*.h5
+outs/**/*.keras
+# Documentos fuente del cuaderno antiguo (no se versionan)
+*.docx
+*.pdf
 *.mat
