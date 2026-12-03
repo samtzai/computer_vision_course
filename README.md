@@ -1,164 +1,194 @@
-# Basic computer Vision course
+# Sistemas de Percepción · Prácticas de visión por computador
 
-This repository is part of a course designed to provide students with the fundamental concepts and techniques of Basic classical computer vision which is lectured at the University of the Basque Country. 
+Repositorio de prácticas de visión por computador clásica de la asignatura **Sistemas de
+Percepción** (Máster de Ingeniería de Control, Automatización y Robótica, UPV/EHU).
 
-Developed by [Artzai Picon](https://github.com/samtzai)
+Desarrollado por [Artzai Picón](https://github.com/samtzai) y Eloy Irigoyen.
 
+> **No hay cuaderno de prácticas ni informe aparte.** Todo el material está en este
+> repositorio: la teoría y los pasos de cada práctica en su `readme_exercise.md`, los
+> ejercicios en los scripts `.py` y vuestras respuestas en los bloques `Respuesta:` del
+> propio código.
 
+## Contenido
 
-## Installation:
-Follow this section if you are installing the development tools in your own computer. 
-This process has been already done at the University lab. 
-In that case, go to the "Open the repository in VS Code" section.
+| Práctica | Carpeta | Teoría y tareas | Temas |
+|---|---|---|---|
+| P1 | [`src/exercise_01`](src/exercise_01) | [readme](src/exercise_01/readme_exercise.md) | Entorno (Git, VS Code, uv), Python, cargar y guardar imágenes |
+| P2 | [`src/exercise_02`](src/exercise_02) | [readme](src/exercise_02/readme_exercise.md) | La imagen como matriz: tipos de dato, canales, *slicing*, máscaras |
+| P3 | [`src/exercise_03`](src/exercise_03) | [readme](src/exercise_03/readme_exercise.md) | Histograma, ecualización, CLAHE, umbralizado en gris (Otsu, local) y en color (RGB, HSV, Lab) |
+| P4 | [`src/exercise_04`](src/exercise_04) | [readme](src/exercise_04/readme_exercise.md) | Convolución, suavizado, realce, gradiente (Sobel, Canny, Frangi), morfología |
+| P5 | [`src/exercise_05`](src/exercise_05) | [readme](src/exercise_05/readme_exercise.md) | Conectividad, etiquetado, `regionprops`, descriptores geométricos |
+| P6 *(opcional)* | [`src/exercise_06`](src/exercise_06) | [readme](src/exercise_06/readme_exercise.md) | *Machine learning*: K-Means y kNN con descriptores geométricos |
+| P7 *(opcional)* | [`src/exercise_07`](src/exercise_07) | [readme](src/exercise_07/readme_exercise.md) | Descriptores de color (Lab) y textura (LBP); segmentación de imágenes aéreas |
+| P8 | [`src/exercise_08`](src/exercise_08) | [readme](src/exercise_08/readme_exercise.md) | *Deep learning* con PyTorch: CNN en CIFAR-10 |
 
-If you are installing it on linux. Use the[./Makefile](./Makefile) instead to create the environment.
+Las prácticas **P6 y P7 son de ampliación**: se hacen si el calendario del curso lo
+permite. Fechas en [docs/calendario.md](docs/calendario.md) y criterios de entrega en
+[docs/evaluacion.md](docs/evaluacion.md).
 
-### INSTALL APPLICATIONS
-<!-- 1) Install python3 from the Microsoft Store (python 3.13) -->
-1) Install VSCode from the Microsoft Store
-2) Install control version software Git:
-    - Git: 
-    ```bash
-    https://git-scm.com/downloads/win
-    ```
-3) Install python package manager UV:
-      #### Linux:
-        Execute: 
-        
-      ```bash
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-      ```
+### Estructura del repositorio
 
-      #### Windows:
-        1) Execute: 
-
-      ```bash
-        powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-      ```
-
-
-### CONFIGURE WINDOWS POLICIES
-
-In windows, if large directories are not allowed, change script policy in Powershell with admin rights:
-
-1) Open PowerShell with Administrative privileges (**Abrir como administrador**)
-2) Execute the following command:
-```bash
-New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" ` -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+```text
+src/
+  exercise_01 … exercise_08/   # un script por bloque de ejercicios + readme_exercise.md
+  utils/                       # paths.py (rutas), io.py (cargar/guardar), viz.py (figuras), cli.py (--test)
+data/                          # imágenes de entrada de las prácticas
+outs/exercise_XX/              # vuestras figuras de salida (SE SUBEN a Git: son parte de la entrega)
+docs/                          # evaluación, calendario y figuras de la teoría
+tests/                         # tests automáticos (pytest)
 ```
-<!-- 3) Execute the following commnand to allow script execution (**Abrir como administrador**)
 
-Note: In windows, if script running rights are not allowed, change script policy in Powershell with admin rights for your user. 
+## Instalación
+
+Sigue esta sección si instalas las herramientas en tu propio ordenador. En el laboratorio
+de la universidad ya está hecho: salta a [Abrir el repositorio en VS Code](#abrir-el-repositorio-en-vs-code).
+
+### Instalar las aplicaciones
+
+#### macOS
+1. Instala [Visual Studio Code](https://code.visualstudio.com/download).
+2. Instala Git (vienen con las *Xcode Command Line Tools*):
+   ```bash
+   xcode-select --install
+   ```
+3. Instala el gestor de Python `uv`:
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+   Cierra y vuelve a abrir la terminal para que `uv` esté en el `PATH`.
+
+#### Linux
+1. Instala [Visual Studio Code](https://code.visualstudio.com/download) y Git
+   (`sudo apt install git make` en Debian/Ubuntu).
+2. Instala `uv`:
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+#### Windows
+1. Instala [Visual Studio Code](https://code.visualstudio.com/download) y
+   [Git para Windows](https://git-scm.com/downloads/win).
+2. Instala `uv` en PowerShell:
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+   Reinicia la terminal o añade `uv` al `PATH` de la sesión actual:
+   ```powershell
+   $env:Path += ";$env:USERPROFILE\.local\bin"
+   ```
+
+No hace falta instalar Python a mano: `uv` descarga la versión indicada en
+`.python-version` (3.12).
+
+### Configurar las políticas de Windows
+
+1. Abre PowerShell **como administrador**.
+2. Habilita las rutas largas:
+   ```powershell
+   New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+   ```
+3. Permite ejecutar scripts para tu usuario (necesario para activar el entorno):
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+   ```
+
+## Configurar el entorno de desarrollo
+
+1. Abre VS Code e instala las extensiones **Python**, **Python Debugger** y **Ruff**
+   (recomendadas también: *Git Graph* y *Markdown Preview Mermaid Support*). Al abrir el
+   repositorio, VS Code te las propondrá (`.vscode/extensions.json`).
+2. Configura Git (en una terminal de VS Code: menú *Terminal → New Terminal*):
+   ```bash
+   git config --global user.name "Tu Nombre"
+   git config --global user.email "tu@email.com"
+   git config --global pull.rebase false
+   git config --global pull.ff false
+   ```
+   O con el objetivo `git-config`:
+   ```bash
+   make git-config GIT_NAME="Tu Nombre" GIT_EMAIL="tu@email.com"   # macOS / Linux
+   make.bat git-config "Tu Nombre" "tu@email.com"                  # Windows
+   ```
+
+## Abrir el repositorio en VS Code
+
+1. Acepta la asignación de **GitHub Classroom** (enlace en eGela) y crea o únete a tu
+   equipo (ver [docs/evaluacion.md](docs/evaluacion.md)). GitHub creará vuestro repositorio.
+2. En VS Code abre la paleta de comandos (`Ctrl+Shift+P` / `Cmd+Shift+P`), escribe
+   **Git: Clone**, elige *Clone from GitHub* y selecciona **vuestro** repositorio.
+3. Elige una carpeta de destino con una ruta corta (p. ej. `C:\practicas_sspp`) y ábrela
+   (*File → Open Folder…*).
+
+## Crear el entorno
+
+En una terminal de VS Code, en la raíz del repositorio:
 
 ```bash
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-``` -->
-## Configure your development stack:
-1) Open VSCode
-2) Install the following extensions on the extensions tab in VS Code    
-    - Recommended extensions in VS Code:
-        - Jupyter
-        <!-- - WSL -->
-        <!-- - Remote Explorer -->
-        - Python
-        - Excel Viewer
-        - Git Graph
-        - Rainbow CSV
-        <!-- - Ruff -->
-        <!-- - vscode-pydata-viewer -->
-        - Markdown Preview Mermaid Support
-        <!-- - Remote SSH -->
-        <!-- - Material Icon Theme -->
-3) Configure git
-    - In VSCode, open new terminal (menu, terminal, new)
-    - Run the following commands: 
-        Configure name and email in git
-        ```bash
-        git config --global user.name "Your Name"
-        git config --global user.email "Your Email"
-        ```
-        set merge instead of rebase
-        ```bash
-        git config --global merge.rebase false
-        ```
-    - Close the terminal
+uv sync              # o: make install  /  make.bat install
+```
 
-## Open the repository in VS Code
-1) Open VS Code
-2) OPTION1: Clone the repository from github (if not downloaded from eGela)
-    - Open the command palette (Ctrl+Shift+P)
-    - Write "Git: Clone"
-    - select "clone from github". This will help you clone the repository without the need of ssh keys
-    - Write the url of the repository: https://github.com/your_group/your_project
-    - Select the folder where you want to clone the repository
-2) OPTION2: If downloaded  DownloadZip in github:
-    - Go to code in github and select download zip
-    - Unzip the folder
-    - Move the unzipped folder to a short folder (e.g. C:\practicas_ia)
-    -
-3) Open the repository
-    - Open the command palette (Ctrl+Shift+P)
-    - Write "Open in Folder"
-    - Select the folder where you cloned the repository
+Activa el entorno (opcional si usas siempre `uv run`):
 
-## Create environment
-1) Open your project in VS Code
-2) Open a new Terminal
-    - Execute uv to install environment
-        ```bash
-        uv sync
-        ```
-    - Assure that the environment is activated:
-        - Linux:
-        ```bash
-        .\.venv\Scripts\activate
-        ```
-        - Windows:
-        ```bash
-        .\.venv\bin\activate
-        ```
-  
-  In windows, If you have permisions issues to run the command execute bypassing the execution permits:
-      
+- macOS / Linux:
   ```bash
-    Powershell -ExecutionPolicy Bypass -File ".\scripts\create_env.ps1"
+  source .venv/bin/activate
   ```
-  Or allow script running the following command in a administrative rights powershell: 
-  ```bash
-    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+- Windows (PowerShell):
+  ```powershell
+  .\.venv\Scripts\Activate.ps1
   ```
 
-  
-  When VSCODE detect that you are creating a new environment, say yes
+En VS Code selecciona el intérprete del entorno: `Ctrl+Shift+P` → **Python: Select
+Interpreter** → `.venv`.
 
-## Run/Debug a Jupyter-Notebook in VSCODE
-0) Open the notebook you want to run and make sure it is on the active tab.
-1) Press Run-All option to run all the notebook 
-![Selecting environment](./assets/select_env.png)
-2) Select the generated environment (.venv)
- 
-If we want to debug step by step instead, we will go to the cell:
-1) press "Run-By-Line":
-2) press "run next line"
-![Debugging Cell](./assets/cell_debug.png)
-Remember that you can set breakpoints (red-dots). Code execution will stop there.
+> La primera instalación descarga PyTorch (práctica 8) y puede tardar unos minutos.
 
-## Run/Debug a module in VSCODE
-1) Open the repository in VS Code
-2) Open the "run and debug" section
-3) Select the configuration you want to run (e.g. "Python: Current Module" or "src.exercise_01.dataset")
-4) Press Start debugging
+## Ejecutar y depurar los ejercicios
 
-<!-- ## Submitting the code
-When you finish the exercise, you need to submit the code to the course coordinator.
-1) Submit the code to the course coordinator by pushing the changes to your repository
+Cada script se ejecuta **como módulo desde la raíz del repositorio**:
+
 ```bash
-git add .
-git commit -m "commit message"
-git push
-``` -->
- 
+uv run python -m src.exercise_03.t01_operaciones_histograma --list         # lista los ejercicios
+uv run python -m src.exercise_03.t01_operaciones_histograma                # ejecuta los de por defecto
+uv run python -m src.exercise_03.t01_operaciones_histograma --test do_test02
+uv run python -m src.exercise_03.t01_operaciones_histograma --test all
+```
 
+En VS Code:
 
+1. Abre el script del ejercicio.
+2. Ve a *Run and Debug* (`Ctrl+Shift+D`) y elige **Python: ejercicio actual** (o
+   **Python: ejercicio actual (elegir --test)** para indicar qué ejercicio ejecutar).
+3. Pon puntos de ruptura (`F9`) y pulsa `F5`; avanza con `F10` / `F11`.
 
+Las rutas a los datos y a las salidas se resuelven siempre desde `src/utils/paths.py`
+(`data_path(...)` y `output_dir(...)`), así que no dependen de la carpeta desde la que
+ejecutes.
 
+## Cómo responder y entregar
+
+1. En cada script, debajo de cada `TODO:` hay un bloque `Respuesta:`. Escribe ahí tu
+   respuesta (y rellena *Grupo* e *Integrantes* en la cabecera del fichero).
+2. Completa el código pedido y comenta lo que hace cada bloque.
+3. Guarda las figuras pedidas en `outs/exercise_XX/` (los scripts ya lo hacen).
+4. Sube los cambios a GitHub (*commit* + *push*):
+   ```bash
+   git add src outs
+   git commit -m "feat(p3): umbralizado de color"
+   git push
+   ```
+5. Para formalizar la entrega, sube a **eGela** un `.zip` del repositorio. La corrección
+   se hace sobre **GitHub**.
+
+## Comprobaciones (opcional)
+
+```bash
+make test      # pytest sin ventanas (MPLBACKEND=Agg)   ·  Windows: make.bat test
+make lint      # ruff check
+make format    # ruff format
+```
+
+## Licencia
+
+Ver [LICENSE](LICENSE).
