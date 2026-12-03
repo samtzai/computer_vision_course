@@ -1,72 +1,53 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    // Configuraciones de ejecución/depuración (pestaña "Run and Debug" o F5).
+    // Abre el script del ejercicio (p. ej. src/exercise_03/t01_operaciones_histograma.py)
+    // y lanza "Python: ejercicio actual". Se ejecuta como módulo desde la raíz del repo,
+    // igual que `uv run python -m src.exercise_03.t01_operaciones_histograma`.
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python: Module",
+            "name": "Python: ejercicio actual",
             "type": "debugpy",
             "request": "launch",
-            "module": "src.exercise_05.${fileBasenameNoExtension}",
+            "module": "src.${fileDirnameBasename}.${fileBasenameNoExtension}",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Python: ejercicio actual (elegir --test)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.${fileDirnameBasename}.${fileBasenameNoExtension}",
+            "args": ["--test", "${input:nombreTest}"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "P8: entrenar CNN (2 épocas)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.exercise_08.t01_train_CNN",
+            "args": ["--epochs", "2"],
+            "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
         },
         {
-            "name": "Python Debugger: Current File",
+            "name": "P8: inferencia CNN",
             "type": "debugpy",
             "request": "launch",
-            "program": "${file}",
+            "module": "src.exercise_08.t02_run_CNN",
+            "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
-        },
+        }
+    ],
+    "inputs": [
         {
-            "name": "src.exercise_01.t00_welcome2python",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_01.t00_welcome2python",
-            "console": "integratedTerminal"
-        }        ,
-        {
-            "name": "practica2_ej1",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_02.t01_operaciones_basicas",
-            "console": "integratedTerminal"
-        },
-        {
-            "name": "src.exercise_01.t01_load_image",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_01.t01_load_image",
-            "console": "integratedTerminal"
-        },
-        {
-            "name": "src.exercise_01.t01_plantilla_estudiante",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_01.t01_plantilla_estudiante",
-            "console": "integratedTerminal"
-        },
-        {
-            "name": "src.exercise_02.t01_operaciones_basicas",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_02.t01_operaciones_basicas",
-            "console": "integratedTerminal"
-        },
-        {
-            "name": "src.exercise_02.t01_operaciones_basicas",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_02.t01_operaciones_basicas",
-            "console": "integratedTerminal"
-        },
-        {
-            "name": "src.exercise_02.t02_plantilla",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "src.exercise_02.t02_plantilla",
-            "console": "integratedTerminal"
-        },
-        
-        ]
+            "id": "nombreTest",
+            "type": "promptString",
+            "description": "Ejercicio a ejecutar (usa --list para verlos; 'all' para todos)",
+            "default": "all"
+        }
+    ]
 }
