@@ -1,7 +1,7 @@
 @echo off
-REM Equivalente en Windows del Makefile
-REM Uso: make.bat <objetivo> [argumentos]
-REM Objetivos: install, git-config, test, lint, format, check, train-cnn, run-cnn, figures
+REM Windows equivalent of the Makefile
+REM Usage: make.bat <target> [arguments]
+REM Targets: install, git-config, test, lint, format, check, train-cnn, run-cnn, figures
 
 if "%1"=="" goto help
 if "%1"=="help" goto help
@@ -15,29 +15,29 @@ if "%1"=="train-cnn" goto train-cnn
 if "%1"=="run-cnn" goto run-cnn
 if "%1"=="figures" goto figures
 
-echo Error: objetivo desconocido "%1"
-echo Ejecuta "make.bat" sin argumentos para ver los objetivos disponibles
+echo Error: unknown target "%1"
+echo Run "make.bat" without arguments to see the available targets
 goto :eof
 
 :help
-echo Objetivos disponibles:
-echo   install     - Instala el entorno (uv sync)
-echo   git-config  - Configura git: make.bat git-config "Tu Nombre" "tu@email.com"
-echo   test        - Ejecuta los tests (pytest, sin ventanas)
-echo   lint        - Revisa el codigo con ruff
-echo   format      - Formatea el codigo con ruff
-echo   check       - lint + comprobacion de formato + tests
-echo   train-cnn   - Practica 8: entrena la CNN (opcional: make.bat train-cnn 2)
-echo   run-cnn     - Practica 8: predice con la CNN entrenada
-echo   figures     - Regenera las figuras generadas por codigo de docs\figures
+echo Available targets:
+echo   install     - Install the environment (uv sync)
+echo   git-config  - Configure git: make.bat git-config "Your Name" "you@email.com"
+echo   test        - Run the tests (pytest, no windows)
+echo   lint        - Lint the code with ruff
+echo   format      - Format the code with ruff
+echo   check       - lint + format check + tests
+echo   train-cnn   - Practice 8: train the CNN (optional: make.bat train-cnn 2)
+echo   run-cnn     - Practice 8: predict with the trained CNN
+echo   figures     - Regenerate the code-generated figures in docs\figures
 goto :eof
 
 :install
 uv sync
 echo.
-echo ------------------ PROYECTO LISTO ----------------------
-echo Activa el entorno: .\.venv\Scripts\Activate.ps1  (PowerShell)  o  .venv\Scripts\activate.bat  (cmd)
-echo Lista los ejercicios: uv run python -m src.exercise_02.t01_operaciones_basicas --list
+echo ------------------ PROJECT READY -----------------------
+echo Activate the environment: .\.venv\Scripts\Activate.ps1  (PowerShell)  or  .venv\Scripts\activate.bat  (cmd)
+echo List the exercises: uv run python -m src.exercise_02.t01_basic_operations --list
 echo.
 goto :eof
 
@@ -49,16 +49,16 @@ git config --global user.email "%~3"
 git config --global pull.rebase false
 git config --global pull.ff false
 echo.
-echo ------------------ GIT CONFIGURADO ---------------------
+echo ------------------ GIT CONFIGURED ----------------------
 echo user.name:  %~2
 echo user.email: %~3
-echo pull: merge (sin rebase ni fast-forward)
+echo pull: merge (no rebase, no fast-forward)
 echo.
 goto :eof
 
 :git-config-usage
-echo Error: git-config necesita tu nombre y tu email
-echo Uso: make.bat git-config "Tu Nombre" "tu@email.com"
+echo Error: git-config needs your name and your email
+echo Usage: make.bat git-config "Your Name" "you@email.com"
 goto :eof
 
 :test

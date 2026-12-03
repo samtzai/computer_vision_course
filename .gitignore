@@ -166,13 +166,13 @@ cython_debug/
 # .vscode/
 
 # Custom Files
-# outs/: las figuras de outs/exercise_XX/ SÍ se suben (son parte de la entrega de la práctica).
-# Se ignoran sólo artefactos pesados o regenerables.
+# outs/: the figures in outs/exercise_XX/ ARE committed (they are part of the practice submission).
+# Only heavy or reproducible artifacts are ignored.
 outs/**/*.pt
 outs/**/*.pth
 outs/**/*.h5
 outs/**/*.keras
-# Documentos fuente del cuaderno antiguo (no se versionan)
+# Source documents of the former lab notebook (not versioned)
 *.docx
 *.pdf
 *.mat

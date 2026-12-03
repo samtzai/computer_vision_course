@@ -5,28 +5,28 @@ GIT_EMAIL ?=
 EPOCHS ?= 10
 
 help:
-	@echo "Objetivos disponibles:"
-	@echo "  install     - Instala el entorno (uv sync)"
-	@echo "  git-config  - Configura git: make git-config GIT_NAME=\"Tu Nombre\" GIT_EMAIL=\"tu@email.com\""
-	@echo "  test        - Ejecuta los tests (pytest, sin ventanas)"
-	@echo "  lint        - Revisa el código con ruff"
-	@echo "  format      - Formatea el código con ruff"
-	@echo "  check       - lint + comprobación de formato + tests"
-	@echo "  train-cnn   - Práctica 8: entrena la CNN (EPOCHS=$(EPOCHS))"
-	@echo "  run-cnn     - Práctica 8: predice con la CNN entrenada"
-	@echo "  figures     - Regenera las figuras generadas por código de docs/figures"
+	@echo "Available targets:"
+	@echo "  install     - Install the environment (uv sync)"
+	@echo "  git-config  - Configure git: make git-config GIT_NAME=\"Your Name\" GIT_EMAIL=\"you@email.com\""
+	@echo "  test        - Run the tests (pytest, no windows)"
+	@echo "  lint        - Lint the code with ruff"
+	@echo "  format      - Format the code with ruff"
+	@echo "  check       - lint + format check + tests"
+	@echo "  train-cnn   - Practice 8: train the CNN (EPOCHS=$(EPOCHS))"
+	@echo "  run-cnn     - Practice 8: predict with the trained CNN"
+	@echo "  figures     - Regenerate the code-generated figures in docs/figures"
 
 install:
 	@uv sync
 	@echo
-	@echo ------------------ PROYECTO LISTO ----------------------
-	@echo "Activa el entorno: source .venv/bin/activate"
-	@echo "Lista los ejercicios: uv run python -m src.exercise_02.t01_operaciones_basicas --list"
+	@echo ------------------ PROJECT READY -----------------------
+	@echo "Activate the environment: source .venv/bin/activate"
+	@echo "List the exercises: uv run python -m src.exercise_02.t01_basic_operations --list"
 	@echo
 
 git-config:
 	@if [ -z "$(GIT_NAME)" ] || [ -z "$(GIT_EMAIL)" ]; then \
-		echo "Uso: make git-config GIT_NAME=\"Tu Nombre\" GIT_EMAIL=\"tu@email.com\""; \
+		echo "Usage: make git-config GIT_NAME=\"Your Name\" GIT_EMAIL=\"you@email.com\""; \
 		exit 1; \
 	fi
 	@git config --global user.name "$(GIT_NAME)"
@@ -34,10 +34,10 @@ git-config:
 	@git config --global pull.rebase false
 	@git config --global pull.ff false
 	@echo
-	@echo ------------------ GIT CONFIGURADO ---------------------
+	@echo ------------------ GIT CONFIGURED ----------------------
 	@echo "user.name:  $(GIT_NAME)"
 	@echo "user.email: $(GIT_EMAIL)"
-	@echo "pull: merge (sin rebase ni fast-forward)"
+	@echo "pull: merge (no rebase, no fast-forward)"
 	@echo
 
 test:

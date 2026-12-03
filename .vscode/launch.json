@@ -1,12 +1,12 @@
 {
-    // Configuraciones de ejecución/depuración (pestaña "Run and Debug" o F5).
-    // Abre el script del ejercicio (p. ej. src/exercise_03/t01_operaciones_histograma.py)
-    // y lanza "Python: ejercicio actual". Se ejecuta como módulo desde la raíz del repo,
-    // igual que `uv run python -m src.exercise_03.t01_operaciones_histograma`.
+    // Run/debug configurations ("Run and Debug" tab or F5).
+    // Open the exercise script (e.g. src/exercise_03/t01_histogram_operations.py)
+    // and launch "Python: current exercise". It runs as a module from the repo root,
+    // just like `uv run python -m src.exercise_03.t01_histogram_operations`.
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python: ejercicio actual",
+            "name": "Python: current exercise",
             "type": "debugpy",
             "request": "launch",
             "module": "src.${fileDirnameBasename}.${fileBasenameNoExtension}",
@@ -15,17 +15,17 @@
             "justMyCode": true
         },
         {
-            "name": "Python: ejercicio actual (elegir --test)",
+            "name": "Python: current exercise (choose --test)",
             "type": "debugpy",
             "request": "launch",
             "module": "src.${fileDirnameBasename}.${fileBasenameNoExtension}",
-            "args": ["--test", "${input:nombreTest}"],
+            "args": ["--test", "${input:testName}"],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "justMyCode": true
         },
         {
-            "name": "P8: entrenar CNN (2 épocas)",
+            "name": "P8: train CNN (2 epochs)",
             "type": "debugpy",
             "request": "launch",
             "module": "src.exercise_08.t01_train_CNN",
@@ -34,7 +34,7 @@
             "console": "integratedTerminal"
         },
         {
-            "name": "P8: inferencia CNN",
+            "name": "P8: CNN inference",
             "type": "debugpy",
             "request": "launch",
             "module": "src.exercise_08.t02_run_CNN",
@@ -44,9 +44,9 @@
     ],
     "inputs": [
         {
-            "id": "nombreTest",
+            "id": "testName",
             "type": "promptString",
-            "description": "Ejercicio a ejecutar (usa --list para verlos; 'all' para todos)",
+            "description": "Exercise to run (use --list to see them; 'all' for every exercise)",
             "default": "all"
         }
     ]

@@ -1,6 +1,6 @@
 [project]
 name = "computer_vision_course"
-description = "Prácticas de visión por computador clásica (UPV/EHU): de los píxeles a las CNN"
+description = "Classical computer vision practicals (UPV/EHU): from pixels to CNNs"
 readme = "README.md"
 requires-python = ">=3.11"
 version = "0.1.0"
@@ -44,13 +44,13 @@ select = [
 ]
 ignore = [
     "C901",  # Too complex
-    "N806",  # Variables en mayúscula (M, N, X, Y) habituales en visión/ML
-    "N803",  # Argumentos en mayúscula (image_RGB) por coherencia didáctica
-    "E501",  # Docstrings didácticos largos en español
+    "N806",  # Uppercase variables (M, N, X, Y) are customary in vision/ML
+    "N803",  # Uppercase arguments (image_RGB) for didactic consistency
+    "E501",  # Long didactic docstrings
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"src/exercise_08/t0*_CNN.py" = ["N999"]  # nombres históricos de la práctica
+"src/exercise_08/t0*_CNN.py" = ["N999"]  # historical file names of the practice
 
 [tool.ruff.lint.isort]
 known-first-party = ["src"]
