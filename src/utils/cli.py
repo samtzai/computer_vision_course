@@ -1,56 +1,56 @@
-"""Ejecución cómoda de los ejercicios desde la terminal o VS Code.
+"""Convenient way to run the exercises from the terminal or VS Code.
 
-Cada script define un diccionario ``{nombre: función}`` y llama a ``ejecutar``::
+Each script defines a ``{name: function}`` dictionary and calls ``run``::
 
-    python -m src.exercise_02.t01_operaciones_basicas            # ejecuta los ejercicios por defecto
-    python -m src.exercise_02.t01_operaciones_basicas --list     # lista los ejercicios
-    python -m src.exercise_02.t01_operaciones_basicas --test do_test04
-    python -m src.exercise_02.t01_operaciones_basicas --test all
+    python -m src.exercise_02.t01_basic_operations            # runs the default exercises
+    python -m src.exercise_02.t01_basic_operations --list     # lists the exercises
+    python -m src.exercise_02.t01_basic_operations --test do_test04
+    python -m src.exercise_02.t01_basic_operations --test all
 """
 
 import argparse
 import sys
 from collections.abc import Callable, Sequence
 
-from src.utils.viz import es_interactivo
+from src.utils.viz import is_interactive
 
 
-def ejecutar(
+def run(
     tests: dict[str, Callable[[], object]],
-    por_defecto: Sequence[str] | None = None,
+    defaults: Sequence[str] | None = None,
     argv: Sequence[str] | None = None,
 ) -> None:
-    """Ejecuta los ejercicios pedidos por línea de comandos (o ``por_defecto``)."""
-    parser = argparse.ArgumentParser(description="Ejercicios de la práctica")
+    """Run the exercises requested on the command line (or ``defaults``)."""
+    parser = argparse.ArgumentParser(description="Exercises of this practice")
     parser.add_argument(
         "--test",
         "-t",
         nargs="+",
-        metavar="NOMBRE",
-        help="ejercicio(s) a ejecutar (o 'all' para todos)",
+        metavar="NAME",
+        help="exercise(s) to run (or 'all' to run every exercise)",
     )
-    parser.add_argument("--list", "-l", action="store_true", help="lista los ejercicios")
+    parser.add_argument("--list", "-l", action="store_true", help="list the exercises")
     args = parser.parse_args(argv)
 
     if args.list:
-        for nombre, funcion in tests.items():
-            resumen = (funcion.__doc__ or "").strip().splitlines()
-            print(f"{nombre:40s} {resumen[0] if resumen else ''}")
+        for name, function in tests.items():
+            summary = (function.__doc__ or "").strip().splitlines()
+            print(f"{name:40s} {summary[0] if summary else ''}")
         return
 
-    seleccion = args.test or list(por_defecto or tests)
-    if seleccion == ["all"]:
-        seleccion = list(tests)
-    desconocidos = [s for s in seleccion if s not in tests]
-    if desconocidos:
-        parser.error(f"ejercicio(s) desconocido(s): {desconocidos}. Usa --list")
+    selection = args.test or list(defaults or tests)
+    if selection == ["all"]:
+        selection = list(tests)
+    unknown = [s for s in selection if s not in tests]
+    if unknown:
+        parser.error(f"unknown exercise(s): {unknown}. Use --list")
 
-    for nombre in seleccion:
-        print(f"\n===== {nombre} =====")
-        tests[nombre]()
+    for name in selection:
+        print(f"\n===== {name} =====")
+        tests[name]()
 
 
-def esperar_usuario(mensaje: str = "Pulsa Enter para terminar...") -> None:
-    """Pausa sólo si hay terminal interactiva y ventanas (nunca bloquea en tests/servidor)."""
-    if sys.stdin is not None and sys.stdin.isatty() and es_interactivo():
-        input(mensaje)
+def wait_for_user(message: str = "Press Enter to finish...") -> None:
+    """Pause only with an interactive terminal and windows (never blocks in tests/servers)."""
+    if sys.stdin is not None and sys.stdin.isatty() and is_interactive():
+        input(message)

@@ -1,4 +1,4 @@
-"""Lectura y escritura de imágenes."""
+"""Reading and writing images."""
 
 from pathlib import Path
 
@@ -7,29 +7,29 @@ import skimage.io
 import skimage.util
 
 
-def cargar_imagen(nombre_fichero: str | Path, as_gray: bool = False) -> np.ndarray:
-    """Carga una imagen desde disco como ``numpy.ndarray``.
+def load_image(filename: str | Path, as_gray: bool = False) -> np.ndarray:
+    """Load an image from disk as a ``numpy.ndarray``.
 
-    :param nombre_fichero: ruta del fichero.
-    :param as_gray: si es ``True`` devuelve una imagen 2D en niveles de gris (float en [0, 1]).
+    :param filename: path to the file.
+    :param as_gray: if ``True``, return a 2D grayscale image (float in [0, 1]).
     """
-    imagen = skimage.io.imread(nombre_fichero, as_gray=as_gray)
-    # Algunas imágenes PNG traen canal alfa (RGBA); nos quedamos con RGB.
-    if not as_gray and imagen.ndim == 3 and imagen.shape[2] == 4:
-        imagen = imagen[:, :, :3]
-    return imagen
+    image = skimage.io.imread(filename, as_gray=as_gray)
+    # Some PNG images include an alpha channel (RGBA); keep only RGB.
+    if not as_gray and image.ndim == 3 and image.shape[2] == 4:
+        image = image[:, :, :3]
+    return image
 
 
-def guardar_imagen(nombre_fichero: str | Path, imagen: np.ndarray) -> Path:
-    """Guarda una imagen creando la carpeta de destino si no existe.
+def save_image(filename: str | Path, image: np.ndarray) -> Path:
+    """Save an image, creating the destination folder if it does not exist.
 
-    Las imágenes float se convierten a ``uint8`` y las booleanas a 0/255.
+    Float images are converted to ``uint8`` and boolean images to 0/255.
     """
-    nombre_fichero = Path(nombre_fichero)
-    nombre_fichero.parent.mkdir(parents=True, exist_ok=True)
-    if imagen.dtype == bool:
-        imagen = imagen.astype(np.uint8) * 255
-    elif np.issubdtype(imagen.dtype, np.floating):
-        imagen = skimage.util.img_as_ubyte(np.clip(imagen, 0.0, 1.0))
-    skimage.io.imsave(nombre_fichero, imagen, check_contrast=False)
-    return nombre_fichero
+    filename = Path(filename)
+    filename.parent.mkdir(parents=True, exist_ok=True)
+    if image.dtype == bool:
+        image = image.astype(np.uint8) * 255
+    elif np.issubdtype(image.dtype, np.floating):
+        image = skimage.util.img_as_ubyte(np.clip(image, 0.0, 1.0))
+    skimage.io.imsave(filename, image, check_contrast=False)
+    return filename

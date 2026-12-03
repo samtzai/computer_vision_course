@@ -1,25 +1,25 @@
-"""Práctica 3 · Operaciones de histograma (t01_operaciones_histograma.py).
+"""Practice 3 · Histogram operations (t01_histogram_operations.py).
 
-Grupo: ________    Integrantes: ________________________________
+Group: ________    Members: ________________________________
 
-Histograma, estirado (stretching), ecualización y ecualización adaptativa (CLAHE).
-La teoría está en ``src/exercise_03/readme_exercise.md``.
+Histogram, stretching, equalization and adaptive equalization (CLAHE).
+The theory is in ``src/exercise_03/readme_exercise.md``.
 
-Cómo ejecutarlo:
-    uv run python -m src.exercise_03.t01_operaciones_histograma --list
-    uv run python -m src.exercise_03.t01_operaciones_histograma --test do_test02
+How to run it:
+    uv run python -m src.exercise_03.t01_histogram_operations --list
+    uv run python -m src.exercise_03.t01_histogram_operations --test do_test02
 
-Responde a cada pregunta en su bloque ``Respuesta:``.
-Las figuras se guardan en ``outs/exercise_03/``.
+Answer each question in its ``Answer:`` block.
+Figures are saved to ``outs/exercise_03/``.
 """
 
 import matplotlib.pyplot as plt
 import numpy as np
 import skimage.exposure
 
-from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagen
-from src.utils.cli import ejecutar, esperar_usuario
-from src.utils.viz import mostrar
+from src.utils import data_path, load_image, output_dir, show_image
+from src.utils.cli import run, wait_for_user
+from src.utils.viz import show
 
 file_histo = data_path("histograma", "cerebro_1.jpg")
 file_sudoku = data_path("morfologicos", "sudoku.jpg")
@@ -27,8 +27,8 @@ file_sudoku = data_path("morfologicos", "sudoku.jpg")
 output_folder = output_dir(__file__)
 
 
-def estirar_histograma(img_in: np.ndarray, min_out: float = 0, max_out: float = 255) -> np.ndarray:
-    r"""Estirado lineal del histograma.
+def stretch_histogram(img_in: np.ndarray, min_out: float = 0, max_out: float = 255) -> np.ndarray:
+    r"""Linear histogram stretching.
 
     .. math:: I_o = (I_i - \min_i)\,\frac{\max_o - \min_o}{\max_i - \min_i} + \min_o
     """
@@ -39,125 +39,127 @@ def estirar_histograma(img_in: np.ndarray, min_out: float = 0, max_out: float = 
 
 
 def do_test01():
-    """Cálculo y visualización de un histograma.
+    """Computing and displaying a histogram.
 
-    Ejercicio P03.01
+    Exercise P03.01
     TODO:
-        Comenta qué se observa en la distribución del histograma.
+        Comment on what you observe in the histogram distribution.
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    img_in = cargar_imagen(file_histo, as_gray=True)  # float en [0, 1]
-    visualizar_imagen(img_in, "Cerebro")
+    img_in = load_image(file_histo, as_gray=True)  # float in [0, 1]
+    show_image(img_in, "Brain")
 
-    # Con numpy
+    # With numpy
     hist, _ = np.histogram(img_in.ravel(), 256, (0, 1.0))
     plt.figure()
     plt.plot(hist)
-    plt.title("Histograma (numpy)")
-    plt.savefig(output_folder / "fig_test01_histograma.png", dpi=150)
-    mostrar()
+    plt.title("Histogram (numpy)")
+    plt.savefig(output_folder / "fig_test01_histogram.png", dpi=150)
+    show()
 
-    # Con matplotlib
+    # With matplotlib
     plt.figure()
     plt.hist(img_in.ravel() * 255, 256, (0, 256), color="r")
     plt.xlim((0, 256))
-    plt.title("Histograma (matplotlib)")
-    mostrar()
+    plt.title("Histogram (matplotlib)")
+    show()
 
 
 def do_test02():
-    """Estirado, ecualización y ecualización adaptativa (CLAHE) del histograma.
+    """Histogram stretching, equalization and adaptive equalization (CLAHE).
 
-    Ejercicio P03.02
+    Exercise P03.02
     TODO:
-        Comenta qué se observa en la distribución del histograma en cada uno de los pasos.
+        Comment on what you observe in the histogram distribution at each step.
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    img_in = cargar_imagen(file_histo)
+    img_in = load_image(file_histo)
     if img_in.ndim == 3:
-        img_in = np.average(img_in, axis=-1)  # convertir a gris (0-255)
+        img_in = np.average(img_in, axis=-1)  # convert to grayscale (0-255)
 
-    # Stretching manual y con skimage
-    img_stretched = estirar_histograma(img_in, 0, 255)
+    # Manual stretching and stretching with skimage
+    img_stretched = stretch_histogram(img_in, 0, 255)
     img_stretched2 = skimage.exposure.rescale_intensity(img_in, out_range=(0, 255))
-    print("Diferencia máxima entre ambos estirados:", np.abs(img_stretched - img_stretched2).max())
+    print(
+        "Maximum difference between both stretchings:", np.abs(img_stretched - img_stretched2).max()
+    )
 
-    # Ecualización de histograma
+    # Histogram equalization
     img_equ = (skimage.exposure.equalize_hist(img_in) * 255).astype("uint8")
 
-    # Ecualización de histograma adaptativa (CLAHE)
+    # Adaptive histogram equalization (CLAHE)
     img_adapt_equ = skimage.exposure.equalize_adapthist(
         img_in.astype(float) / 255, kernel_size=None, clip_limit=0.01, nbins=256
     )
 
     fig = plt.figure(figsize=(10, 3))
-    for i, (img, titulo, color) in enumerate(
+    for i, (img, title, color) in enumerate(
         (
             (img_in, "original", "b"),
-            (img_stretched2, "estirado", "r"),
-            (img_equ, "ecualizado", "g"),
+            (img_stretched2, "stretched", "r"),
+            (img_equ, "equalized", "g"),
             (img_adapt_equ * 255, "CLAHE", "k"),
         )
     ):
         plt.subplot(1, 4, i + 1)
         plt.hist(img.ravel(), 256, (0, 256), color=color)
-        plt.title(titulo)
-    fig.savefig(output_folder / "fig_test02_histogramas.png", dpi=150)
-    mostrar()
+        plt.title(title)
+    fig.savefig(output_folder / "fig_test02_histograms.png", dpi=150)
+    show()
 
     fig = plt.figure(figsize=(10, 3))
-    for i, (img, titulo, vmax) in enumerate(
+    for i, (img, title, vmax) in enumerate(
         (
             (img_in, "original", 255),
-            (img_stretched2, "estirado", 255),
-            (img_equ, "ecualizado", 255),
+            (img_stretched2, "stretched", 255),
+            (img_equ, "equalized", 255),
             (img_adapt_equ, "CLAHE", 1),
         )
     ):
         plt.subplot(1, 4, i + 1)
         plt.imshow(img, cmap="gray", vmin=0, vmax=vmax)
-        plt.title(titulo)
+        plt.title(title)
         plt.axis("off")
-    fig.savefig(output_folder / "fig_test02_imagenes.png", dpi=150)
-    mostrar()
+    fig.savefig(output_folder / "fig_test02_images.png", dpi=150)
+    show()
 
 
 def do_test03():
-    """Histograma de la imagen sudoku.
+    """Histogram of the sudoku image.
 
-    Ejercicio P03.03
+    Exercise P03.03
     TODO:
-        Repite do_test02 con la imagen sudoku.jpg (file_sudoku):
-        - Extrae y visualiza los histogramas de la imagen original, estirada y ecualizada.
-        - Analiza el uso de CLAHE (equalize_adapthist) en esta imagen.
-        - Guarda las figuras en outs/exercise_03/fig_test03_XXX.png
+        Repeat do_test02 with the sudoku.jpg image (file_sudoku):
+        - Extract and display the histograms of the original, stretched and equalized images.
+        - Analyze the use of CLAHE (equalize_adapthist) on this image.
+        - Save the figures to outs/exercise_03/fig_test03_XXX.png
 
-    Respuesta:
-        (Comenta los resultados.)
+    Answer:
+        (Comment on the results.)
     """
 
 
 def do_test04():
-    """Histograma de una imagen médica de tu elección.
+    """Histogram of a medical image of your choice.
 
-    Ejercicio P03.04
+    Exercise P03.04
     TODO:
-        Completa do_test02 con una imagen médica de tu elección (cópiala en data/):
-        - Extrae y visualiza los histogramas de la imagen original, estirada y ecualizada.
-        - Analiza el uso de CLAHE en esta imagen.
-        - Guarda las figuras en outs/exercise_03/fig_test04_XXX.png
+        Complete do_test02 with a medical image of your choice (copy it into data/):
+        - Extract and display the histograms of the original, stretched and equalized images.
+        - Analyze the use of CLAHE on this image.
+        - Save the figures to outs/exercise_03/fig_test04_XXX.png
 
-    Respuesta:
-        (Comenta los resultados.)
+    Answer:
+        (Comment on the results.)
     """
 
 
 TESTS = {f.__name__: f for f in (do_test01, do_test02, do_test03, do_test04)}
 
 if __name__ == "__main__":
-    ejecutar(TESTS, por_defecto=["do_test01", "do_test02"])
-    esperar_usuario()
+    run(TESTS, defaults=["do_test01", "do_test02"])
+    wait_for_user()

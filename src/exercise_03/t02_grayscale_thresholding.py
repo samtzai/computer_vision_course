@@ -1,22 +1,22 @@
-"""Práctica 3 · Umbralizado en niveles de gris (t02_umbralizado_niveles_gris.py).
+"""Practice 3 · Grayscale thresholding (t02_grayscale_thresholding.py).
 
-Grupo: ________    Integrantes: ________________________________
+Group: ________    Members: ________________________________
 
-Umbral manual, umbral de Otsu y umbral local (adaptativo).
+Manual threshold, Otsu's threshold and local (adaptive) threshold.
 
-Cómo ejecutarlo:
-    uv run python -m src.exercise_03.t02_umbralizado_niveles_gris --list
-    uv run python -m src.exercise_03.t02_umbralizado_niveles_gris --test do_test06
+How to run it:
+    uv run python -m src.exercise_03.t02_grayscale_thresholding --list
+    uv run python -m src.exercise_03.t02_grayscale_thresholding --test do_test06
 
-Responde a cada pregunta en su bloque ``Respuesta:``.
-Las figuras se guardan en ``outs/exercise_03/``.
+Answer each question in its ``Answer:`` block.
+Figures are saved to ``outs/exercise_03/``.
 """
 
 import numpy as np
 from skimage.filters import threshold_local, threshold_otsu
 
-from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagen
-from src.utils.cli import ejecutar, esperar_usuario
+from src.utils import data_path, load_image, output_dir, show_image
+from src.utils.cli import run, wait_for_user
 
 file_7seg = data_path("histograma", "Segmentos7.jpg")
 file_sudoku = data_path("morfologicos", "sudoku.jpg")
@@ -24,91 +24,89 @@ file_sudoku = data_path("morfologicos", "sudoku.jpg")
 output_folder = output_dir(__file__)
 
 
-def cargar_7segmentos() -> np.ndarray:
-    """Carga la imagen del display de 7 segmentos en gris, con valores 0-255."""
-    img = cargar_imagen(file_7seg)
+def load_7segments() -> np.ndarray:
+    """Load the 7-segment display image in grayscale, with values 0-255."""
+    img = load_image(file_7seg)
     if img.ndim == 3:
-        img = img[:, :, 0]  # nos quedamos sólo con el canal 0
+        img = img[:, :, 0]  # keep only channel 0
     return img.astype(float)
 
 
 def do_test05():
-    """Umbralizado manual.
+    """Manual thresholding.
 
-    Ejercicio P03.05
+    Exercise P03.05
     TODO:
-        Comenta qué hace el código. Observa el efecto de variar th_value.
-        Guarda la mejor imagen en outs/exercise_03/fig_test05.png
+        Comment on what the code does. Observe the effect of changing th_value.
+        Save the best image to outs/exercise_03/fig_test05.png
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    img_in = cargar_7segmentos()
-    visualizar_imagen(img_in, "7 segmentos")
+    img_in = load_7segments()
+    show_image(img_in, "7 segments")
 
     th_value = 10
     binary_image = img_in > th_value
-    visualizar_imagen(binary_image, f"7 segmentos binarizada con threshold {th_value:.2f}")
+    show_image(binary_image, f"7 segments binarized with threshold {th_value:.2f}")
 
 
 def do_test06():
-    """Umbralizado de Otsu.
+    """Otsu thresholding.
 
-    Ejercicio P03.06
+    Exercise P03.06
     TODO:
-        Comenta qué hace el código. ¿Cómo elige Otsu el umbral a partir del histograma?
-        Guarda la mejor imagen en outs/exercise_03/fig_test06.png
+        Comment on what the code does. How does Otsu choose the threshold from the histogram?
+        Save the best image to outs/exercise_03/fig_test06.png
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    img_in = cargar_7segmentos()
-    visualizar_imagen(img_in, "7 segmentos")
+    img_in = load_7segments()
+    show_image(img_in, "7 segments")
 
     th_value_otsu = threshold_otsu(img_in)
     binary_image = img_in > th_value_otsu
-    visualizar_imagen(
-        binary_image, f"7 segmentos binarizada con threshold otsu {th_value_otsu:.2f}"
-    )
+    show_image(binary_image, f"7 segments binarized with Otsu threshold {th_value_otsu:.2f}")
 
 
 def do_test07():
-    """Umbralizado local (adaptativo).
+    """Local (adaptive) thresholding.
 
-    Ejercicio P03.07
+    Exercise P03.07
     TODO:
-        Comenta qué hace el código y el efecto de block_size y offset.
-        Visualiza y guarda la imagen local_thresh. ¿Qué representa?
-        Guarda la mejor imagen en outs/exercise_03/fig_test07.png
+        Comment on what the code does and the effect of block_size and offset.
+        Display and save the local_thresh image. What does it represent?
+        Save the best image to outs/exercise_03/fig_test07.png
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    img_in = cargar_7segmentos()
-    visualizar_imagen(img_in, "7 segmentos")
+    img_in = load_7segments()
+    show_image(img_in, "7 segments")
 
     local_thresh = threshold_local(img_in, block_size=101, offset=10)
     binary_local = img_in > local_thresh
-    visualizar_imagen(binary_local, "7 segmentos binarizada con threshold local")
+    show_image(binary_local, "7 segments binarized with a local threshold")
 
 
 def do_test08():
-    """Segmentación de los dígitos del sudoku.
+    """Segmenting the sudoku digits.
 
-    Ejercicio P03.08
+    Exercise P03.08
     TODO:
-        Con la imagen sudoku.jpg (file_sudoku) y los métodos anteriores, segmenta la imagen
-        lo mejor posible para separar los dígitos del fondo.
-        Explica las ventajas e inconvenientes de cada método.
-        Guarda la mejor imagen en outs/exercise_03/fig_test08.png
+        Using the sudoku.jpg image (file_sudoku) and the previous methods, segment the image
+        as well as possible to separate the digits from the background.
+        Explain the advantages and drawbacks of each method.
+        Save the best image to outs/exercise_03/fig_test08.png
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
 
 
 TESTS = {f.__name__: f for f in (do_test05, do_test06, do_test07, do_test08)}
 
 if __name__ == "__main__":
-    ejecutar(TESTS, por_defecto=["do_test05"])
-    esperar_usuario()
+    run(TESTS, defaults=["do_test05"])
+    wait_for_user()

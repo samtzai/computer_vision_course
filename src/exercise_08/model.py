@@ -1,9 +1,9 @@
-"""Práctica 8 · Red convolucional sencilla para CIFAR-10 (model.py).
+"""Practice 8 · Simple convolutional network for CIFAR-10 (model.py).
 
-Arquitectura equivalente a la del tutorial clásico de CIFAR-10:
-3 capas convolucionales (32, 64, 64 filtros 3x3) con max-pooling, y 2 capas densas.
-La red devuelve *logits* (sin softmax): ``nn.CrossEntropyLoss`` aplica internamente
-log-softmax; la softmax sólo se usa en inferencia para obtener probabilidades.
+Architecture equivalent to the classic CIFAR-10 tutorial:
+3 convolutional layers (32, 64, 64 filters of 3x3) with max-pooling, and 2 dense layers.
+The network returns *logits* (no softmax): ``nn.CrossEntropyLoss`` applies log-softmax
+internally; softmax is only used at inference time to obtain probabilities.
 """
 
 import torch
@@ -48,8 +48,8 @@ class SimpleCNN(nn.Module):
         return self.classifier(self.features(x))
 
 
-def seleccionar_dispositivo() -> torch.device:
-    """Usa la GPU NVIDIA (CUDA) o Apple Silicon (MPS) si existen; si no, la CPU."""
+def select_device() -> torch.device:
+    """Use the NVIDIA GPU (CUDA) or Apple Silicon (MPS) if available; otherwise the CPU."""
     if torch.cuda.is_available():
         return torch.device("cuda")
     if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():

@@ -1,7 +1,7 @@
-"""Visualización de imágenes con matplotlib.
+"""Image visualization with matplotlib.
 
-No se fija ningún backend: matplotlib elige el adecuado (ventana en VS Code / escritorio,
-``Agg`` en servidores o tests). Para ejecutar sin ventanas: ``MPLBACKEND=Agg``.
+No backend is forced: matplotlib picks the right one (a window in VS Code / on a desktop,
+``Agg`` on servers or in tests). To run without windows: ``MPLBACKEND=Agg``.
 """
 
 import math
@@ -15,75 +15,75 @@ import numpy as np
 DPI = 150
 
 
-def es_interactivo() -> bool:
-    """``True`` si matplotlib puede abrir ventanas."""
+def is_interactive() -> bool:
+    """``True`` if matplotlib can open windows."""
     backend = matplotlib.get_backend().lower()
     return not any(b in backend for b in ("agg", "pdf", "svg", "ps", "cairo", "template"))
 
 
-def mostrar(block: bool = True) -> None:
-    """Muestra las figuras abiertas si hay pantalla; si no, las cierra."""
-    if es_interactivo():
+def show(block: bool = True) -> None:
+    """Show the open figures if there is a display; otherwise close them."""
+    if is_interactive():
         plt.show(block=block)
     else:
         plt.close("all")
 
 
-def _pintar(ax, imagen, titulo: str, rescale_colors: bool) -> None:
-    if imagen is None:
+def _draw(ax, image, title: str, rescale_colors: bool) -> None:
+    if image is None:
         ax.set_axis_off()
         return
-    imagen = np.asarray(imagen)
-    if imagen.ndim == 2:
-        if rescale_colors and imagen.dtype != bool:
-            vmax = 255 if imagen.max() > 1.0 else 1
-            ax.imshow(imagen, cmap="gray", vmin=0, vmax=vmax)
+    image = np.asarray(image)
+    if image.ndim == 2:
+        if rescale_colors and image.dtype != bool:
+            vmax = 255 if image.max() > 1.0 else 1
+            ax.imshow(image, cmap="gray", vmin=0, vmax=vmax)
         else:
-            ax.imshow(imagen, cmap="gray")
+            ax.imshow(image, cmap="gray")
     else:
-        if np.issubdtype(imagen.dtype, np.floating) and imagen.max() > 1.0:
-            # Imagen float fuera de [0, 1] (p. ej. suma de imágenes): se normaliza para verla.
-            imagen = (imagen - imagen.min()) / (imagen.max() - imagen.min() + 1e-12)
-        ax.imshow(imagen)
-    ax.set_title(titulo)
+        if np.issubdtype(image.dtype, np.floating) and image.max() > 1.0:
+            # Float image outside [0, 1] (e.g. a sum of images): normalize it for display.
+            image = (image - image.min()) / (image.max() - image.min() + 1e-12)
+        ax.imshow(image)
+    ax.set_title(title)
 
 
-def _guardar(fig, figure_save_path) -> None:
+def _save(fig, figure_save_path) -> None:
     path = Path(figure_save_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=DPI, bbox_inches="tight")
-    print(f"Figura guardada en: {path}")
+    print(f"Figure saved to: {path}")
 
 
-def visualizar_imagen(
-    imagen,
-    titulo: str = "nombre_del_estudiante",
+def show_image(
+    image,
+    title: str = "student_name",
     block: bool = True,
     save_figure: bool = False,
     figure_save_path: str | Path | None = None,
     rescale_colors: bool = True,
 ):
-    """Visualiza una imagen y, si se indica, guarda la figura.
+    """Display an image and, optionally, save the figure.
 
-    :param imagen: imagen RGB (M x N x 3) o en gris (M x N).
-    :param titulo: título de la figura (incluye tu nombre o grupo cuando se pida).
-    :param block: si ``True`` el programa se detiene hasta cerrar la ventana.
-    :param save_figure: si ``True`` guarda la figura en ``figure_save_path``.
-    :param rescale_colors: en imágenes de gris fija la escala 0-1 o 0-255.
+    :param image: RGB (M x N x 3) or grayscale (M x N) image.
+    :param title: figure title (include your name or group when requested).
+    :param block: if ``True``, the program waits until the window is closed.
+    :param save_figure: if ``True``, save the figure to ``figure_save_path``.
+    :param rescale_colors: for grayscale images, fix the scale to 0-1 or 0-255.
     """
     fig, ax = plt.subplots(1, 1)
-    _pintar(ax, imagen, titulo, rescale_colors)
+    _draw(ax, image, title, rescale_colors)
     if save_figure:
         if figure_save_path is None:
-            raise ValueError("Indica figure_save_path para guardar la figura")
-        _guardar(fig, figure_save_path)
-    mostrar(block=block)
+            raise ValueError("Provide figure_save_path to save the figure")
+        _save(fig, figure_save_path)
+    show(block=block)
     return fig
 
 
-def visualizar_imagenes(
-    lista_imagen: Sequence,
-    lista_titulos: Sequence[str],
+def show_images(
+    images: Sequence,
+    titles: Sequence[str],
     n_row: int,
     n_col: int = 1,
     block: bool = True,
@@ -91,28 +91,28 @@ def visualizar_imagenes(
     figure_save_path: str | Path | None = None,
     rescale_colors: bool = True,
 ):
-    """Visualiza varias imágenes en una rejilla ``n_row x n_col`` (rellenada por columnas).
+    """Display several images on an ``n_row x n_col`` grid (filled column by column).
 
-    Usa ``None`` en ``lista_imagen`` para dejar un hueco vacío.
+    Use ``None`` in ``images`` to leave an empty slot.
     """
-    if len(lista_imagen) != len(lista_titulos):
-        raise ValueError("lista_imagen y lista_titulos deben tener la misma longitud")
+    if len(images) != len(titles):
+        raise ValueError("images and titles must have the same length")
     if n_row < 1 or n_col < 1:
-        raise ValueError("n_row y n_col deben ser >= 1")
-    if len(lista_imagen) > n_row * n_col:
-        n_col = math.ceil(len(lista_imagen) / n_row)
+        raise ValueError("n_row and n_col must be >= 1")
+    if len(images) > n_row * n_col:
+        n_col = math.ceil(len(images) / n_row)
 
     fig, axes = plt.subplots(n_row, n_col, squeeze=False, sharex=True, sharey=True)
     for ax in axes.ravel():
         ax.set_axis_off()
-    for i, (imagen, titulo) in enumerate(zip(lista_imagen, lista_titulos, strict=True)):
+    for i, (image, title) in enumerate(zip(images, titles, strict=True)):
         ax = axes[i % n_row, i // n_row]
         ax.set_axis_on()
-        _pintar(ax, imagen, titulo, rescale_colors)
+        _draw(ax, image, title, rescale_colors)
 
     if save_figure:
         if figure_save_path is None:
-            raise ValueError("Indica figure_save_path para guardar la figura")
-        _guardar(fig, figure_save_path)
-    mostrar(block=block)
+            raise ValueError("Provide figure_save_path to save the figure")
+        _save(fig, figure_save_path)
+    show(block=block)
     return fig

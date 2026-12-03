@@ -1,51 +1,51 @@
-"""Práctica 1 · Cargar, visualizar y guardar imágenes (t01_load_image.py).
+"""Practice 1 · Loading, displaying and saving images (t01_load_image.py).
 
-Las herramientas para cargar, guardar y visualizar imágenes viven en ``src/utils``
-y se usan durante todas las prácticas. Este script las re-exporta (para que
-``from src.exercise_01.t01_load_image import visualizar_imagen`` siga funcionando)
-y muestra un ejemplo de uso.
+The tools to load, save and display images live in ``src/utils`` and are used
+throughout all the practices. This script re-exports them (so that
+``from src.exercise_01.t01_load_image import show_image`` keeps working)
+and shows an example of how to use them.
 
-Cómo ejecutarlo:
+How to run it:
     uv run python -m src.exercise_01.t01_load_image
 
-Ejercicio P01.02
+Exercise P01.02
 TODO:
-    Entiende este código y haz que funcione asegurándote de que tienes bien elegido el
-    intérprete (``.venv``). Abre ``src/utils/io.py`` y ``src/utils/viz.py`` y localiza
-    las funciones que se usan aquí.
+    Understand this code and make it work, making sure you have selected the right
+    interpreter (``.venv``). Open ``src/utils/io.py`` and ``src/utils/viz.py`` and find
+    the functions used here.
 
-Respuesta:
-    (Explica qué hace cada función y qué es el valor RGB de un píxel.)
+Answer:
+    (Explain what each function does and what the RGB value of a pixel is.)
 """
 
 from src.utils import (
-    cargar_imagen,
     data_path,
-    guardar_imagen,
+    load_image,
     output_dir,
-    visualizar_imagen,
-    visualizar_imagenes,
+    save_image,
+    show_image,
+    show_images,
 )
 
-__all__ = ["cargar_imagen", "guardar_imagen", "visualizar_imagen", "visualizar_imagenes"]
+__all__ = ["load_image", "save_image", "show_image", "show_images"]
 
-FILA, COLUMNA = 30, 50  # Píxel de ejemplo (fila=30, columna=50), igual que en la tarea P1
+ROW, COLUMN = 30, 50  # Example pixel (row=30, column=50), as in task P1
 
 
 def main() -> None:
     output_folder = output_dir(__file__)
-    imagen_rgb = cargar_imagen(data_path("underwater", "Ancuti01.png"))
-    r, g, b = imagen_rgb[FILA, COLUMNA, :3]
-    print(f"Tamaño de la imagen: {imagen_rgb.shape}, tipo: {imagen_rgb.dtype}")
-    print(f"Valor RGB del píxel ({FILA}, {COLUMNA}): {r}, {g}, {b}")
-    visualizar_imagen(
-        imagen_rgb,
-        titulo=f"Ejemplo: RGB del píxel ({FILA},{COLUMNA}) = {r},{g},{b}",
+    image_rgb = load_image(data_path("underwater", "Ancuti01.png"))
+    r, g, b = image_rgb[ROW, COLUMN, :3]
+    print(f"Image size: {image_rgb.shape}, dtype: {image_rgb.dtype}")
+    print(f"RGB value of pixel ({ROW}, {COLUMN}): {r}, {g}, {b}")
+    show_image(
+        image_rgb,
+        title=f"Example: RGB of pixel ({ROW},{COLUMN}) = {r},{g},{b}",
         save_figure=True,
-        figure_save_path=output_folder / "t01_load_image_ejemplo.png",
+        figure_save_path=output_folder / "t01_load_image_example.png",
     )
 
 
-# Es buena costumbre usar este if para que no se ejecute código al importar el script.
+# It is good practice to use this if so that no code runs when the script is imported.
 if __name__ == "__main__":
     main()

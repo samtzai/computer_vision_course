@@ -1,23 +1,23 @@
-"""Práctica 7 (opcional) · Descriptores de color y textura (t01_feature_extraction_classification.py).
+"""Practice 7 (optional) · Color and texture descriptors (t01_feature_extraction_classification.py).
 
-Grupo: ________    Integrantes: ________________________________
+Group: ________    Members: ________________________________
 
-Práctica de ampliación: se hace si el calendario lo permite.
-Una imagen M x N x 3 se convierte en una imagen de descriptores M' x N' x K, donde cada
-"píxel" describe una ventana de la imagen:
+Extension practice: done if the schedule allows it.
+An M x N x 3 image is converted into an M' x N' x K descriptor image, where each
+"pixel" describes a window of the image:
 
-1) Descriptor de color: media y desviación típica de los canales Lab en la ventana.
-2) Descriptor de textura: histograma de LBP (Local Binary Patterns) uniformes.
+1) Color descriptor: mean and standard deviation of the Lab channels in the window.
+2) Texture descriptor: histogram of uniform LBP (Local Binary Patterns).
 
-Con esos descriptores se segmenta la imagen de forma no supervisada (K-Means) y supervisada
-(Random Forest, marcando puntos de cada clase con el ratón).
+With these descriptors the image is segmented in an unsupervised way (K-Means) and in a
+supervised way (Random Forest, clicking points of each class with the mouse).
 
-Cómo ejecutarlo:
+How to run it:
     uv run python -m src.exercise_07.t01_feature_extraction_classification --list
-    uv run python -m src.exercise_07.t01_feature_extraction_classification --test do_test_descriptores
+    uv run python -m src.exercise_07.t01_feature_extraction_classification --test do_test_descriptors
 
-Responde a cada pregunta en su bloque ``Respuesta:``.
-Las figuras se guardan en ``outs/exercise_07/``.
+Answer each question in its ``Answer:`` block.
+Figures are saved to ``outs/exercise_07/``.
 """
 
 import matplotlib.pyplot as plt
@@ -30,9 +30,9 @@ from sklearn.cluster import KMeans
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 
-from src.utils import cargar_imagen, data_path, output_dir
-from src.utils.cli import ejecutar, esperar_usuario
-from src.utils.viz import es_interactivo, mostrar
+from src.utils import data_path, load_image, output_dir
+from src.utils.cli import run, wait_for_user
+from src.utils.viz import is_interactive, show
 
 file_donosti = data_path("color", "donosti.jpg")
 
@@ -42,12 +42,12 @@ WINDOW_SIZE = 48
 STEP = 8
 RADIUS_LBP = 4
 N_POINTS_LBP = 8 * RADIUS_LBP
-N_BINS_LBP = N_POINTS_LBP + 2  # el LBP "uniform" toma P + 2 valores distintos
+N_BINS_LBP = N_POINTS_LBP + 2  # "uniform" LBP takes P + 2 different values
 
 
-def descriptor_lbp_uniforme(image_rgb, radius=RADIUS_LBP, n_points=N_POINTS_LBP):
-    """Calcula el LBP uniforme de cada canal: devuelve una imagen M x N x 3."""
-    # LBP compara intensidades entre vecinos: se recomienda trabajar con enteros (uint8)
+def uniform_lbp_descriptor(image_rgb, radius=RADIUS_LBP, n_points=N_POINTS_LBP):
+    """Compute the uniform LBP of each channel: return an M x N x 3 image."""
+    # LBP compares intensities between neighbors: integer images (uint8) are recommended
     image = skimage.util.img_as_ubyte(image_rgb)
     return np.stack(
         [ft.local_binary_pattern(image[:, :, c], n_points, radius, "uniform") for c in range(3)],
@@ -56,47 +56,47 @@ def descriptor_lbp_uniforme(image_rgb, radius=RADIUS_LBP, n_points=N_POINTS_LBP)
 
 
 def extract_image_descriptor_lbp(descriptor_lbp, window_size=WINDOW_SIZE, step=STEP):
-    """Histograma de LBP por ventana y canal: devuelve M' x N' x (3 * N_BINS_LBP)."""
+    """LBP histogram per window and channel: return M' x N' x (3 * N_BINS_LBP)."""
     m2 = descriptor_lbp.shape[0] // step
     n2 = descriptor_lbp.shape[1] // step
     descriptor = np.zeros((m2, n2, N_BINS_LBP * 3))
     for i in range(m2):
         for j in range(n2):
-            ventana = descriptor_lbp[
+            window = descriptor_lbp[
                 i * step : i * step + window_size, j * step : j * step + window_size
             ]
             for c in range(3):
-                hist, _ = np.histogram(ventana[:, :, c], N_BINS_LBP, (0, N_BINS_LBP), density=True)
+                hist, _ = np.histogram(window[:, :, c], N_BINS_LBP, (0, N_BINS_LBP), density=True)
                 descriptor[i, j, c * N_BINS_LBP : (c + 1) * N_BINS_LBP] = hist
     return descriptor
 
 
 def extract_image_descriptor_mean_var(image, window_size=WINDOW_SIZE, step=STEP):
-    """Media y desviación típica por ventana y canal: devuelve M' x N' x 6."""
+    """Mean and standard deviation per window and channel: return M' x N' x 6."""
     m2 = image.shape[0] // step
     n2 = image.shape[1] // step
     descriptor = np.zeros((m2, n2, 6))
     for i in range(m2):
         for j in range(n2):
-            ventana = image[i * step : i * step + window_size, j * step : j * step + window_size]
+            window = image[i * step : i * step + window_size, j * step : j * step + window_size]
             for c in range(3):
-                descriptor[i, j, 2 * c] = ventana[:, :, c].mean()
-                descriptor[i, j, 2 * c + 1] = ventana[:, :, c].std()
+                descriptor[i, j, 2 * c] = window[:, :, c].mean()
+                descriptor[i, j, 2 * c + 1] = window[:, :, c].std()
     return descriptor
 
 
-def calcular_descriptores(image_rgb, use_color=True, use_texture=True):
-    """Concatena los descriptores de color (Lab) y/o textura (LBP) de la imagen."""
-    partes = []
+def compute_descriptors(image_rgb, use_color=True, use_texture=True):
+    """Concatenate the color (Lab) and/or texture (LBP) descriptors of the image."""
+    parts = []
     if use_color:
-        partes.append(extract_image_descriptor_mean_var(rgb2lab(image_rgb)))
+        parts.append(extract_image_descriptor_mean_var(rgb2lab(image_rgb)))
     if use_texture:
-        partes.append(extract_image_descriptor_lbp(descriptor_lbp_uniforme(image_rgb)))
-    return np.concatenate(partes, axis=-1)
+        parts.append(extract_image_descriptor_lbp(uniform_lbp_descriptor(image_rgb)))
+    return np.concatenate(parts, axis=-1)
 
 
 def segment_unsupervised(image_descriptor, numclasses, normalize_data=True):
-    """Segmenta con K-Means; devuelve una imagen de etiquetas M' x N'."""
+    """Segment with K-Means; return an M' x N' label image."""
     x = image_descriptor.reshape(-1, image_descriptor.shape[2])
     if normalize_data:
         x = StandardScaler().fit_transform(x)
@@ -105,8 +105,8 @@ def segment_unsupervised(image_descriptor, numclasses, normalize_data=True):
 
 
 def generate_supervised_model(image_descriptor, selected_points, y_class, normalize_data=True):
-    """Entrena un Random Forest con los descriptores de los puntos (fila, columna) indicados."""
-    x = np.array([image_descriptor[int(f), int(c), :] for f, c in selected_points])
+    """Train a Random Forest with the descriptors of the given (row, column) points."""
+    x = np.array([image_descriptor[int(r), int(c), :] for r, c in selected_points])
     scaler = StandardScaler().fit(x) if normalize_data else None
     if scaler is not None:
         x = scaler.transform(x)
@@ -115,7 +115,7 @@ def generate_supervised_model(image_descriptor, selected_points, y_class, normal
 
 
 def segment_supervised(image_descriptor, model, scaler=None):
-    """Devuelve (mapa de probabilidades M' x N' x C, segmentación M' x N')."""
+    """Return (M' x N' x C probability map, M' x N' segmentation)."""
     x = image_descriptor.reshape(-1, image_descriptor.shape[2])
     if scaler is not None:
         x = scaler.transform(x)
@@ -125,53 +125,53 @@ def segment_supervised(image_descriptor, model, scaler=None):
     return probability.reshape(*shape, probability.shape[1]), segmentation.reshape(shape)
 
 
-def do_test_descriptores():
-    """Visualización de los descriptores LBP (textura) y Lab (color).
+def do_test_descriptors():
+    """Visualizing the LBP (texture) and Lab (color) descriptors.
 
-    Ejercicio P07.01
+    Exercise P07.01
     TODO:
-        Analiza el código y las figuras: ¿qué información aporta cada descriptor?
-        ¿Qué efecto tienen WINDOW_SIZE y STEP?
+        Analyze the code and the figures: what information does each descriptor provide?
+        What is the effect of WINDOW_SIZE and STEP?
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    image_rgb = cargar_imagen(file_donosti)
-    lbp = descriptor_lbp_uniforme(image_rgb)
+    image_rgb = load_image(file_donosti)
+    lbp = uniform_lbp_descriptor(image_rgb)
     fig, ax = plt.subplots(4, 1, sharex=True, sharey=True, figsize=(6, 10))
     ax[0].imshow(image_rgb)
     ax[0].set_title("Original")
     for c in range(3):
         ax[c + 1].imshow(lbp[:, :, c], cmap="jet")
-        ax[c + 1].set_title(f"LBP canal {c}")
-    fig.savefig(output_folder / "fig_descriptores_lbp.png", dpi=150)
-    mostrar()
+        ax[c + 1].set_title(f"LBP channel {c}")
+    fig.savefig(output_folder / "fig_descriptors_lbp.png", dpi=150)
+    show()
 
     color = extract_image_descriptor_mean_var(rgb2lab(image_rgb))
     fig, ax = plt.subplots(3, 2, sharex=True, sharey=True, figsize=(8, 8))
-    for c, nombre in enumerate("Lab"):
+    for c, name in enumerate("Lab"):
         ax[c][0].imshow(color[:, :, 2 * c])
-        ax[c][0].set_title(f"Media {nombre}")
+        ax[c][0].set_title(f"Mean {name}")
         ax[c][1].imshow(color[:, :, 2 * c + 1])
-        ax[c][1].set_title(f"Desv. típica {nombre}")
-    fig.savefig(output_folder / "fig_descriptores_lab.png", dpi=150)
-    mostrar()
+        ax[c][1].set_title(f"Std. dev. {name}")
+    fig.savefig(output_folder / "fig_descriptors_lab.png", dpi=150)
+    show()
 
 
 def do_test_unsupervised():
-    """Segmentación no supervisada (K-Means) con descriptores de color y textura.
+    """Unsupervised segmentation (K-Means) with color and texture descriptors.
 
-    Ejercicio P07.02
+    Exercise P07.02
     TODO:
-        Cambia el número de clases y la combinación de descriptores (use_color, use_texture).
-        ¿Qué zonas de la imagen separa bien cada combinación?
-        Guarda las figuras en outs/exercise_07/fig_unsupervised_XXX.png
+        Change the number of classes and the combination of descriptors (use_color,
+        use_texture). Which areas of the image does each combination separate well?
+        Save the figures to outs/exercise_07/fig_unsupervised_XXX.png
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    image_rgb = cargar_imagen(file_donosti)
-    descriptor = calcular_descriptores(image_rgb, use_color=True, use_texture=True)
+    image_rgb = load_image(file_donosti)
+    descriptor = compute_descriptors(image_rgb, use_color=True, use_texture=True)
     segmentation = segment_unsupervised(descriptor, numclasses=4)
     segmentation = skimage.transform.resize(
         segmentation, image_rgb.shape[:2], order=0, preserve_range=True
@@ -181,31 +181,31 @@ def do_test_unsupervised():
     ax[0].imshow(image_rgb)
     ax[0].set_title("original")
     ax[1].imshow(segmentation, cmap="tab10")
-    ax[1].set_title("segmentada (no supervisada)")
+    ax[1].set_title("segmented (unsupervised)")
     fig.savefig(output_folder / "fig_unsupervised.png", dpi=150)
-    mostrar()
+    show()
     return segmentation
 
 
 def do_test_supervised():
-    """Segmentación supervisada marcando puntos de cada clase con el ratón.
+    """Supervised segmentation by clicking points of each class with the mouse.
 
-    Ejercicio P07.03
+    Exercise P07.03
     TODO:
-        Marca con el ratón n_element_per_class puntos de cada una de las n_classes clases
-        (p. ej. agua, playa, edificios, vegetación). Analiza la segmentación y el mapa de
-        probabilidad. ¿Qué clases se confunden y por qué?
-        Guarda las figuras en outs/exercise_07/fig_supervised_XXX.png
+        Click n_element_per_class points of each of the n_classes classes with the mouse
+        (e.g. water, beach, buildings, vegetation). Analyze the segmentation and the
+        probability map. Which classes are confused and why?
+        Save the figures to outs/exercise_07/fig_supervised_XXX.png
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
-    if not es_interactivo():
-        print("Este ejercicio necesita ventanas (marcar puntos con el ratón): se omite.")
+    if not is_interactive():
+        print("This exercise needs windows (clicking points with the mouse): skipped.")
         return None
 
-    image_rgb = cargar_imagen(file_donosti)
-    descriptor = calcular_descriptores(image_rgb)
+    image_rgb = load_image(file_donosti)
+    descriptor = compute_descriptors(image_rgb)
     n_element_per_class = 10
     n_classes = 4
 
@@ -214,9 +214,9 @@ def do_test_supervised():
     selected_points = []
     y_class = []
     for i in range(n_classes):
-        print(f"Selecciona {n_element_per_class} puntos para definir la clase {i}")
+        print(f"Select {n_element_per_class} points to define class {i}")
         points = plt.ginput(n_element_per_class, timeout=-1)
-        # ginput devuelve (x=columna, y=fila) en la imagen original: pasamos a la rejilla M' x N'
+        # ginput returns (x=column, y=row) in the original image: map them to the M' x N' grid
         selected_points += [(y / STEP, x / STEP) for x, y in points]
         y_class += [i] * n_element_per_class
 
@@ -229,16 +229,16 @@ def do_test_supervised():
     )
     ax[0].set_title("original")
     ax[1].imshow(segmentation, cmap="tab10")
-    ax[1].set_title("segmentada (supervisada)")
+    ax[1].set_title("segmented (supervised)")
     ax[2].imshow(probability[:, :, 0])
-    ax[2].set_title("probabilidad de la clase 0")
+    ax[2].set_title("probability of class 0")
     fig.savefig(output_folder / "fig_supervised.png", dpi=150)
-    mostrar()
+    show()
     return segmentation
 
 
-TESTS = {f.__name__: f for f in (do_test_descriptores, do_test_unsupervised, do_test_supervised)}
+TESTS = {f.__name__: f for f in (do_test_descriptors, do_test_unsupervised, do_test_supervised)}
 
 if __name__ == "__main__":
-    ejecutar(TESTS, por_defecto=["do_test_descriptores"])
-    esperar_usuario()
+    run(TESTS, defaults=["do_test_descriptors"])
+    wait_for_user()

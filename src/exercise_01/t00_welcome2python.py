@@ -1,41 +1,41 @@
-"""Práctica 1 · Bienvenida a Python y NumPy (t00_welcome2python.py).
+"""Practice 1 · Welcome to Python and NumPy (t00_welcome2python.py).
 
-Script de calentamiento: lo básico de Python (textos, listas, bucles, condicionales)
-y de NumPy (arrays y matrices, que usaremos para representar imágenes).
+Warm-up script: Python basics (strings, lists, loops, conditionals) and NumPy
+(arrays and matrices, which we will use to represent images).
 
-Cómo ejecutarlo (desde la raíz del repositorio):
+How to run it (from the repository root):
     uv run python -m src.exercise_01.t00_welcome2python
 
-Ejercicio P01.01
+Exercise P01.01
 TODO:
-    Ejecuta el script, entiende cada bloque y depúralo paso a paso en VS Code
-    (pon un punto de ruptura y avanza línea a línea). Asegúrate de haber
-    seleccionado el intérprete del entorno ``.venv``.
+    Run the script, understand each block and debug it step by step in VS Code
+    (set a breakpoint and advance line by line). Make sure you have selected the
+    interpreter of the ``.venv`` environment.
 
-Respuesta:
-    (Explica aquí, con tus palabras, qué hace cada bloque y qué has aprendido al depurar.)
+Answer:
+    (Explain here, in your own words, what each block does and what you learned while debugging.)
 """
 
-# Para escribir menos puedo poner alias a lo que importo:
+# To type less, we can give an alias to what we import:
 import numpy as np
 
 
 def main() -> None:
-    # 1 - Visualizar textos (un comentario se hace con almohadilla)
-    print("Esto es un texto de python")  # comilla doble
-    print("Esto también es un texto de python")
+    # 1 - Printing text (a comment starts with a hash sign)
+    print("This is a Python string")  # double quotes
+    print("This is also a Python string")
     num1 = 1
     num2 = 0.5
-    print(f"Texto con el número entero {num1} y el número real {num2} metidos en la cadena")
+    print(f"Text with the integer {num1} and the real number {num2} embedded in the string")
 
-    # 2 - NumPy nos permite trabajar con arrays y matrices, de forma muy parecida a Matlab
-    matriz1 = np.ones((8, 8))
-    a = np.uint8(matriz1)
+    # 2 - NumPy lets us work with arrays and matrices, much like MATLAB
+    matrix1 = np.ones((8, 8))
+    a = np.uint8(matrix1)
     print(a)
     b = np.uint8(np.array([[0, 0, 1], [0, 1, 0], [1, 0, 0]]))
     print(b)
 
-    # Podemos acceder a todas las filas o columnas de una matriz mediante el operador :
+    # We can access whole rows or columns of a matrix with the : operator
     a[0, :] = 0
     a[:, 0] = 0
     a[:, 7] = 0
@@ -43,37 +43,37 @@ def main() -> None:
     a[7, :] = 0
     print(a)
 
-    # Podemos acceder a subregiones de la matriz con el operador corchete (slicing)
+    # We can access sub-regions of the matrix with the bracket operator (slicing)
     a[2:5, 3:6] = 4
     print(a)
 
-    # También podemos crear matrices 3D, perfectas para guardar imágenes (alto x ancho x canales)
-    ancho_imagen = 100
-    alto_imagen = 100
-    imagen = np.zeros((alto_imagen, ancho_imagen, 3))
-    print(imagen.shape)
+    # We can also create 3D matrices, perfect for storing images (height x width x channels)
+    image_width = 100
+    image_height = 100
+    image = np.zeros((image_height, image_width, 3))
+    print(image.shape)
 
-    # En Python el alcance de un bloque no usa begin-end ni llaves: se indenta.
-    if imagen.shape[0] > 10:
-        print("La imagen es suficientemente grande")
-        print("esto está dentro del if")
+    # In Python, a block is not delimited by begin-end or braces: it is indented.
+    if image.shape[0] > 10:
+        print("The image is large enough")
+        print("this is inside the if")
     else:
-        print("La imagen es pequeña")
-    print("esto no está dentro del else porque no está indentado")
+        print("The image is small")
+    print("this is not inside the else because it is not indented")
 
-    # Este for cuenta de cero a nueve
+    # This for loop counts from zero to nine
     for i in range(10):
         print(i)
 
-    milista = ["perro", "gato", "elefante"]
-    for elemento in milista:
-        print(elemento)
+    my_list = ["dog", "cat", "elephant"]
+    for element in my_list:
+        print(element)
 
-    for i, elemento in enumerate(milista):
-        print(i, elemento)
+    for i, element in enumerate(my_list):
+        print(i, element)
 
-    for i in range(len(milista)):
-        print(i, milista[i])
+    for i in range(len(my_list)):
+        print(i, my_list[i])
 
 
 if __name__ == "__main__":

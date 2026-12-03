@@ -1,18 +1,18 @@
-"""Utilidades comunes de las prácticas: rutas, lectura/escritura de imágenes y visualización."""
+"""Shared helpers for the practices: paths, image input/output and visualization."""
 
-from src.utils.io import cargar_imagen, guardar_imagen
+from src.utils.io import load_image, save_image
 from src.utils.paths import DATA_DIR, OUTS_DIR, REPO_ROOT, data_path, output_dir
-from src.utils.viz import mostrar, visualizar_imagen, visualizar_imagenes
+from src.utils.viz import show, show_image, show_images
 
 __all__ = [
     "DATA_DIR",
     "OUTS_DIR",
     "REPO_ROOT",
-    "cargar_imagen",
     "data_path",
-    "guardar_imagen",
-    "mostrar",
+    "load_image",
     "output_dir",
-    "visualizar_imagen",
-    "visualizar_imagenes",
+    "save_image",
+    "show",
+    "show_image",
+    "show_images",
 ]

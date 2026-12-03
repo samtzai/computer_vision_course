@@ -1,16 +1,16 @@
-"""Práctica 7 (opcional) · Segmentación de una clase por color y textura (t02_feature_extraction_classification.py).
+"""Practice 7 (optional) · Segmenting one class by color and texture (t02_feature_extraction_classification.py).
 
-Grupo: ________    Integrantes: ________________________________
+Group: ________    Members: ________________________________
 
-Práctica de ampliación: se hace si el calendario lo permite.
-A partir de las funciones de ``t01_feature_extraction_classification.py`` se construye un
-algoritmo que segmente UNA clase de la imagen de Donostia: bosque, edificios, playa o agua.
+Extension practice: done if the schedule allows it.
+Using the functions in ``t01_feature_extraction_classification.py``, build an algorithm
+that segments ONE class of the Donostia image: forest, buildings, beach or water.
 
-Cómo ejecutarlo:
+How to run it:
     uv run python -m src.exercise_07.t02_feature_extraction_classification
 
-Responde a cada pregunta en su bloque ``Respuesta:``.
-Las figuras se guardan en ``outs/exercise_07/``.
+Answer each question in its ``Answer:`` block.
+Figures are saved to ``outs/exercise_07/``.
 """
 
 import numpy as np
@@ -21,79 +21,79 @@ from src.exercise_07.t01_feature_extraction_classification import (
     generate_supervised_model,
     segment_supervised,
 )
-from src.utils import cargar_imagen, data_path, output_dir, visualizar_imagenes
-from src.utils.cli import ejecutar, esperar_usuario
+from src.utils import data_path, load_image, output_dir, show_images
+from src.utils.cli import run, wait_for_user
 
 file_donosti = data_path("color", "donosti.jpg")
 
 output_folder = output_dir(__file__)
 
-# TODO: define rectángulos (fila_ini, fila_fin, col_ini, col_fin) en píxeles de la imagen
-# original con ejemplos de la clase elegida (CLASE_OBJETIVO) y de "resto".
-CLASE_OBJETIVO = "agua"
-ROIS_CLASE = [(0, 0, 0, 0)]
-ROIS_RESTO = [(0, 0, 0, 0)]
+# TODO: define rectangles (row_start, row_end, col_start, col_end) in pixels of the original
+# image with examples of the chosen class (TARGET_CLASS) and of the "rest".
+TARGET_CLASS = "water"
+ROIS_CLASS = [(0, 0, 0, 0)]
+ROIS_REST = [(0, 0, 0, 0)]
 
 
-def puntos_de_rois(rois, step=STEP):
-    """Convierte rectángulos de la imagen original en puntos (fila, col) de la rejilla."""
-    puntos = []
-    for f0, f1, c0, c1 in rois:
-        for f in range(f0 // step, max(f0 // step + 1, f1 // step)):
+def points_from_rois(rois, step=STEP):
+    """Convert rectangles of the original image into (row, col) points of the grid."""
+    points = []
+    for r0, r1, c0, c1 in rois:
+        for r in range(r0 // step, max(r0 // step + 1, r1 // step)):
             for c in range(c0 // step, max(c0 // step + 1, c1 // step)):
-                puntos.append((f, c))
-    return puntos
+                points.append((r, c))
+    return points
 
 
-def do_test_segmentar_clase():
-    """Segmentación binaria de una clase (bosque, edificios, playa o agua).
+def do_test_segment_class():
+    """Binary segmentation of one class (forest, buildings, beach or water).
 
-    Ejercicio P07.04
+    Exercise P07.04
     TODO:
-        - Elige la clase a segmentar (CLASE_OBJETIVO) y define ROIS_CLASE y ROIS_RESTO con
-          ejemplos de esa clase y del resto de la imagen.
-        - Por simplicidad céntrate en los descriptores de color (media y desviación de Lab);
-          como mejora, añade los de textura (LBP) y compara.
-        - Entrena el modelo, segmenta la imagen y guarda la máscara resultante en
-          outs/exercise_07/fig_segmentacion_<clase>.png
-        - Explica el código y analiza los errores (falsos positivos y negativos).
+        - Choose the class to segment (TARGET_CLASS) and define ROIS_CLASS and ROIS_REST with
+          examples of that class and of the rest of the image.
+        - For simplicity, focus on the color descriptors (Lab mean and standard deviation);
+          as an improvement, add the texture descriptors (LBP) and compare.
+        - Train the model, segment the image and save the resulting mask to
+          outs/exercise_07/fig_segmentation_<class>.png
+        - Explain the code and analyze the errors (false positives and false negatives).
 
-    Respuesta:
-        (Escribe aquí tu respuesta.)
+    Answer:
+        (Write your answer here.)
     """
     from skimage.color import rgb2lab
 
-    image_rgb = cargar_imagen(file_donosti)
+    image_rgb = load_image(file_donosti)
     descriptor = extract_image_descriptor_mean_var(rgb2lab(image_rgb))
 
-    puntos_clase = puntos_de_rois(ROIS_CLASE)
-    puntos_resto = puntos_de_rois(ROIS_RESTO)
-    if ROIS_CLASE == [(0, 0, 0, 0)] or ROIS_RESTO == [(0, 0, 0, 0)]:
-        print("Define primero ROIS_CLASE y ROIS_RESTO (ver TODO).")
+    class_points = points_from_rois(ROIS_CLASS)
+    rest_points = points_from_rois(ROIS_REST)
+    if ROIS_CLASS == [(0, 0, 0, 0)] or ROIS_REST == [(0, 0, 0, 0)]:
+        print("Define ROIS_CLASS and ROIS_REST first (see TODO).")
         return None
 
-    y = [1] * len(puntos_clase) + [0] * len(puntos_resto)
-    model, scaler = generate_supervised_model(descriptor, puntos_clase + puntos_resto, y)
+    y = [1] * len(class_points) + [0] * len(rest_points)
+    model, scaler = generate_supervised_model(descriptor, class_points + rest_points, y)
     probability, segmentation = segment_supervised(descriptor, model, scaler)
-    mascara = segmentation.astype(bool)
-    visualizar_imagenes(
+    mask = segmentation.astype(bool)
+    show_images(
         [
             image_rgb[: segmentation.shape[0] * STEP : STEP, : segmentation.shape[1] * STEP : STEP],
-            mascara,
+            mask,
             probability[:, :, 1],
         ],
-        ["original", f"máscara {CLASE_OBJETIVO}", "probabilidad"],
+        ["original", f"{TARGET_CLASS} mask", "probability"],
         3,
         1,
         save_figure=True,
-        figure_save_path=output_folder / f"fig_segmentacion_{CLASE_OBJETIVO}.png",
+        figure_save_path=output_folder / f"fig_segmentation_{TARGET_CLASS}.png",
     )
-    print(f"Fracción de la imagen segmentada como {CLASE_OBJETIVO}: {np.mean(mascara):.2%}")
-    return mascara
+    print(f"Fraction of the image segmented as {TARGET_CLASS}: {np.mean(mask):.2%}")
+    return mask
 
 
-TESTS = {"do_test_segmentar_clase": do_test_segmentar_clase}
+TESTS = {"do_test_segment_class": do_test_segment_class}
 
 if __name__ == "__main__":
-    ejecutar(TESTS)
-    esperar_usuario()
+    run(TESTS)
+    wait_for_user()
