@@ -1,60 +1,60 @@
-# Práctica 1 · Instalación del entorno e introducción a Python
+# Practice 1 · Environment setup and introduction to Python
 
-> **Objetivo:** dejar listo el entorno de trabajo (Git + VS Code + uv + Python), entender
-> la estructura del repositorio y hacer el primer *commit* con una figura propia.
+> **Goal:** get the working environment ready (Git + VS Code + uv + Python), understand
+> the repository layout and make your first *commit* with a figure of your own.
 >
-> **Scripts:** `t00_welcome2python.py`, `t01_load_image.py`, `t01_plantilla_estudiante.py`
-> · **Salidas:** `outs/exercise_01/`
+> **Scripts:** `t00_welcome2python.py`, `t01_load_image.py`, `t01_student_template.py`
+> · **Outputs:** `outs/exercise_01/`
 
-## 1. Introducción: ¿qué es la visión por computador?
+## 1. Introduction: what is computer vision?
 
-La visión por computador es la disciplina que permite **adquirir, procesar, analizar e
-interpretar** señales con una estructura ordenada espacialmente: imágenes en blanco y negro
-o color de móviles y cámaras, imágenes médicas (resonancia, rayos X), imágenes
-multiespectrales o de radiofrecuencia de satélites y telescopios, etc.
+Computer vision is the discipline that makes it possible to **acquire, process, analyze
+and interpret** signals with a spatially ordered structure: black-and-white or color
+images from phones and cameras, medical images (MRI, X-rays), multispectral or
+radio-frequency images from satellites and telescopes, and so on.
 
-Estas técnicas permitieron, ya a principios de los años noventa, automatizar infinidad de
-controles de calidad industriales en entornos controlados:
+As early as the beginning of the 1990s, these techniques made it possible to automate
+countless industrial quality-control tasks in controlled environments:
 
-| Volumen de madera | Llenado de baterías | Fileteado de tornillos |
+| Wood volume | Battery filling | Screw threading |
 |:---:|:---:|:---:|
 | ![](../../docs/figures/01_app_1990_madera.webp) | ![](../../docs/figures/01_app_1990_baterias.webp) | ![](../../docs/figures/01_app_1990_tornillos.webp) |
 
-*Aplicaciones de visión artificial de principios de los noventa. Fuente: Tecnalia Research & Innovation.*
+*Computer vision applications from the early 1990s. Source: Tecnalia Research & Innovation.*
 
-Con el avance de la computación, las aplicaciones han crecido en cantidad y complejidad.
-Hoy hay sistemas que razonan con precisión superior a la de un experto humano (por ejemplo
-en imagen radiológica) o que permiten la conducción autónoma:
+As computing power has grown, so have the number and complexity of applications. Today
+there are systems that reason more accurately than a human expert (for example in
+radiological imaging) or that enable autonomous driving:
 
-| Enfermedades en plantas | Biopsia óptica (MPT) | Composición del acero (hiperespectral) |
+| Plant diseases | Optical biopsy (MPT) | Steel composition (hyperspectral) |
 |:---:|:---:|:---:|
 | ![](../../docs/figures/01_app_2018_plantas.webp) | ![](../../docs/figures/01_app_2018_biopsia_optica.webp) | ![](../../docs/figures/01_app_2018_acero.webp) |
 
-*Aplicaciones desarrolladas en 2018. Fuente: Tecnalia Research & Innovation.*
+*Applications developed in 2018. Source: Tecnalia Research & Innovation.*
 
-Hoy la visión artificial va de la mano de la inteligencia artificial. Existen librerías que
-nos abstraen de la base matemática, pero **conocer la base es imprescindible** para crear
-nuevos modelos y aplicaciones.
+Today computer vision goes hand in hand with artificial intelligence. There are libraries
+that abstract away the underlying mathematics, but **knowing the fundamentals is
+essential** to create new models and applications.
 
-### Objetivos docentes
+### Learning objectives
 
-1. **Técnicas básicas de visión artificial**: *operar* (abrir, guardar, copiar),
-   *enfatizar* (restaurar, eliminar ruido, mejorar la visualización), *describir*
-   (representar una imagen por su color, forma y textura) y *clasificar* (asociar esas
-   características a una clase con un clasificador sencillo).
-2. **Python**, el lenguaje líder en programación científica, IA y visión artificial.
-3. **Control de versiones con Git**: hoy todo el software se desarrolla con sistemas de
-   control de versiones; aquí lo usaremos también para entregar las prácticas.
+1. **Basic computer vision techniques**: *operate* (open, save, copy), *enhance*
+   (restore, denoise, improve visualization), *describe* (represent an image by its
+   color, shape and texture) and *classify* (map those features to a class with a simple
+   classifier).
+2. **Python**, the leading language for scientific programming, AI and computer vision.
+3. **Version control with Git**: nowadays all software is developed with version control
+   systems; here we will also use it to submit the practicals.
 
-### ¿Por qué Python y no una librería industrial?
+### Why Python and not an industrial library?
 
-Existen librerías industriales (Halcon de MVTec, LabVIEW…) que permiten crear aplicaciones
-complejas rápidamente, pero ocultan la lógica interna: acaba uno combinando funciones sin
-entender qué hay debajo. En estas prácticas queremos que **desarrolléis vuestros propios
-algoritmos** de forma transparente, apoyándonos en `numpy` (cálculo numérico), `scipy`
-(cálculo científico) y `scikit-image` (análisis de imagen).
+There are industrial libraries (MVTec Halcon, LabVIEW…) that let you build complex
+applications quickly, but they hide the internal logic: you end up chaining functions
+without understanding what lies underneath. In these practicals we want you to **develop
+your own algorithms** transparently, relying on `numpy` (numerical computing), `scipy`
+(scientific computing) and `scikit-image` (image analysis).
 
-| Librería | Lenguaje | Prog. científica | Prototipado rápido | Coste | Potencia | Despliegue industrial | Despliegue web |
+| Library | Language | Scientific prog. | Rapid prototyping | Cost | Power | Industrial deployment | Web deployment |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|
 | scikit-image | Python | 10 | 9 | 10 | 8 | 4 | 9 |
 | scikit-learn | Python | 10 | 9 | 10 | 8 | 4 | 9 |
@@ -64,129 +64,129 @@ algoritmos** de forma transparente, apoyándonos en `numpy` (cálculo numérico)
 | LabVIEW | LabVIEW | 6 | 8 | 8 | 6 | 10 | 5 |
 | OpenCV | C++/Python | 8 | 7 | 10 | 8 | 7 | 5 |
 
-*Valoración orientativa (0–10) de los profesores.*
+*Indicative rating (0–10) by the instructors.*
 
-### Librerías que usaremos
+### Libraries we will use
 
-| Librería | Uso |
+| Library | Use |
 |---|---|
-| [numpy](https://numpy.org/) | Manejo de matrices (las imágenes son matrices) |
-| [scipy](https://scipy.org/) | Cálculo científico (convoluciones, `ndimage`…) |
-| [scikit-image](https://scikit-image.org/) | Procesamiento de imagen |
-| [scikit-learn](https://scikit-learn.org/) | Aprendizaje automático (*machine learning*) |
-| [PyTorch](https://pytorch.org/) | *Deep learning* (práctica 8) |
-| [matplotlib](https://matplotlib.org/) | Visualización |
-| [OpenCV](https://opencv.org/) | No la usaremos en las prácticas, pero es una librería de visión muy potente (ya instalada como `opencv-python-headless`) |
+| [numpy](https://numpy.org/) | Matrix handling (images are matrices) |
+| [scipy](https://scipy.org/) | Scientific computing (convolutions, `ndimage`…) |
+| [scikit-image](https://scikit-image.org/) | Image processing |
+| [scikit-learn](https://scikit-learn.org/) | Machine learning |
+| [PyTorch](https://pytorch.org/) | *Deep learning* (practice 8) |
+| [matplotlib](https://matplotlib.org/) | Visualization |
+| [OpenCV](https://opencv.org/) | Not used in the practicals, but a very powerful vision library (already installed as `opencv-python-headless`) |
 
-Estas librerías cambian rápido, así que no tiene sentido un tutorial exhaustivo:
-consultad su documentación en línea. Al final de este documento hay un resumen de los
-submódulos de `scikit-image`.
+These libraries evolve quickly, so an exhaustive tutorial makes little sense: check their
+online documentation. A summary of the `scikit-image` submodules is given at the end of
+this document.
 
-## 2. Instalación del entorno
+## 2. Environment setup
 
-Necesitas **Git**, **VS Code** (con las extensiones *Python* y *Ruff*) y **uv** (gestor de
-Python y dependencias; instala él mismo la versión de Python correcta). Las instrucciones
-paso a paso para macOS, Linux y Windows están en el [README del repositorio](../../README.md#instalación).
+You need **Git**, **VS Code** (with the *Python* and *Ruff* extensions) and **uv** (a
+Python and dependency manager that installs the right Python version by itself).
+Step-by-step instructions for macOS, Linux and Windows are in the
+[repository README](../../README.md#installation).
 
-### Acceso al proyecto de prácticas (GitHub Classroom)
+### Accessing the practicals project (GitHub Classroom)
 
-1. Entra en el enlace de la asignación de GitHub Classroom que encontrarás en eGela.
-2. Vincula tu cuenta de GitHub con tu nombre en la lista de estudiantes.
-3. Crea o únete a un **equipo (máximo 3 personas)**, que debe coincidir con el equipo de
-   prácticas de la asignatura. Nómbralo `SSPP_<curso>_GRUPO_XX` (por ejemplo
-   `SSPP_2526_GRUPO_07`), donde `XX` es vuestro número de grupo en eGela.
-4. GitHub creará vuestro repositorio a partir de esta plantilla.
+1. Open the GitHub Classroom assignment link that you will find on eGela.
+2. Link your GitHub account to your name in the student roster.
+3. Create or join a **team (at most 3 people)**, which must match your lab group for the
+   course. Name it `SSPP_<year>_GRUPO_XX` (for example `SSPP_2526_GRUPO_07`), where `XX`
+   is your group number on eGela.
+4. GitHub will create your repository from this template.
 
-### Clonar el repositorio desde VS Code
+### Cloning the repository from VS Code
 
-1. En VS Code: `Ctrl/Cmd+Shift+P` → **Git: Clone** (o *Clone Git Repository…* en la
-   pantalla de bienvenida).
-2. Pega la URL de **vuestro** repositorio (botón verde *Code* en github.com).
-3. Elige la carpeta de destino y abre el proyecto.
-4. Ejecuta `make install` (o `make.bat install` en Windows, o `uv sync`) y selecciona el
-   intérprete `.venv` (`Ctrl/Cmd+Shift+P` → *Python: Select Interpreter*).
+1. In VS Code: `Ctrl/Cmd+Shift+P` → **Git: Clone** (or *Clone Git Repository…* on the
+   welcome screen).
+2. Paste the URL of **your team's** repository (green *Code* button on github.com).
+3. Choose the destination folder and open the project.
+4. Run `make install` (or `make.bat install` on Windows, or `uv sync`) and select the
+   `.venv` interpreter (`Ctrl/Cmd+Shift+P` → *Python: Select Interpreter*).
 
-## 3. Tareas de la práctica 1
+## 3. Practice 1 tasks
 
-1. **P01.01** — Ejecuta `t00_welcome2python.py`, entiende cada bloque y **depúralo paso a
-   paso** en VS Code (pon un punto de ruptura con `F9` y avanza con `F10`/`F11`; la
-   configuración *Python: ejercicio actual* de `.vscode/launch.json` ejecuta el fichero
-   abierto).
+1. **P01.01** — Run `t00_welcome2python.py`, understand each block and **debug it step by
+   step** in VS Code (set a breakpoint with `F9` and step with `F10`/`F11`; the
+   *Python: current exercise* configuration in `.vscode/launch.json` runs the open file).
    ```bash
    uv run python -m src.exercise_01.t00_welcome2python
    ```
-2. **P01.02** — Ejecuta `t01_load_image.py`. Abre `src/utils/io.py` y `src/utils/viz.py`
-   y localiza las funciones de carga, guardado y visualización que usaremos en todo el
-   curso.
-3. **P01.03** — Modifica `t01_plantilla_estudiante.py` para que:
-   - cargue cualquier otra imagen de `data/` y la visualice;
-   - escriba por pantalla el valor del píxel **fila = 30, columna = 50**;
-   - pinte la imagen con vuestro nombre y el valor del píxel en el título;
-   - guarde la figura en `outs/exercise_01/figura_prueba.png`.
-4. Responde en cada bloque `Respuesta:` del código y **sube los cambios** (ver abajo).
+2. **P01.02** — Run `t01_load_image.py`. Open `src/utils/io.py` and `src/utils/viz.py`
+   and find the loading, saving and display functions we will use throughout the course.
+3. **P01.03** — Modify `t01_student_template.py` so that it:
+   - loads any other image from `data/` and displays it;
+   - prints the value of the pixel at **row = 30, column = 50**;
+   - shows the image with your names and the pixel value in the title;
+   - saves the figure to `outs/exercise_01/test_figure.png`.
+4. Answer in each `Answer:` block of the code and **push your changes** (see below).
 
-## 4. Actualizar el repositorio de código
+## 4. Updating the code repository
 
-- **Subir cambios** (*commit* + *push*): en la vista *Source Control* de VS Code selecciona
-  los ficheros modificados (`src/` y `outs/`), escribe un mensaje y pulsa **Commit & Push**
-  (o *Sync Changes*). Visita la web de vuestro repositorio y comprueba que han cambiado.
-- **Descargar cambios** (*pull*): si trabajáis desde varios ordenadores o un compañero ha
-  subido código, actualizad antes con **Pull**. Git gestiona todas las versiones y permite
-  trabajar a varias personas sobre el mismo código.
+- **Push changes** (*commit* + *push*): in the VS Code *Source Control* view, select the
+  modified files (`src/` and `outs/`), write a message and click **Commit & Push** (or
+  *Sync Changes*). Visit your repository's web page and check that it has changed.
+- **Pull changes** (*pull*): if you work from several computers or a teammate has pushed
+  code, update first with **Pull**. Git keeps track of every version and lets several
+  people work on the same code.
 
-Desde la terminal es equivalente a:
+From the terminal this is equivalent to:
 
 ```bash
 git pull
 git add src outs
-git commit -m "feat(p1): plantilla con figura de prueba"
+git commit -m "feat(p1): template with test figure"
 git push
 ```
 
-> **Nota:** no es habitual ni recomendable subir ficheros binarios a Git (para eso existen
-> herramientas como [DVC](https://dvc.org/)). Aquí haremos una excepción y subiremos las
-> imágenes y figuras de `outs/`.
+> **Note:** committing binary files to Git is neither common nor recommended (tools such
+> as [DVC](https://dvc.org/) exist for that). Here we make an exception and commit the
+> images and figures in `outs/`.
 
-## 5. Evaluación y entrega
+## 5. Evaluation and submission
 
-No hay informe de prácticas: **la evaluación se hace sobre el propio repositorio**
-(detalles en [docs/evaluacion.md](../../docs/evaluacion.md)).
+There is no lab report: **the evaluation is based on the repository itself** (details in
+[docs/evaluation.md](../../docs/evaluation.md)).
 
-- **Código fuente**: completad las plantillas y comentad lo que hace cada bloque.
-- **Respuestas**: cada `TODO:` del código tiene debajo un bloque `Respuesta:` donde
-  escribís vuestra respuesta.
-- **Salidas**: las figuras pedidas se guardan en `outs/exercise_XX/` y se suben a Git.
-- Para formalizar la entrega se sube a **eGela** un `.zip` con el código; la corrección
-  se hace desde **GitHub**.
+- **Source code**: complete the templates and comment what each block does.
+- **Answers**: every `TODO:` in the code has an `Answer:` block below it where you write
+  your answer.
+- **Outputs**: the requested figures are saved in `outs/exercise_XX/` and committed to
+  Git.
+- To formalize the submission, upload a `.zip` with the code to **eGela**; grading is
+  done from **GitHub**.
 
-## Anexo: submódulos de scikit-image
+## Appendix: scikit-image submodules
 
-| Submódulo | Uso |
+| Submodule | Use |
 |---|---|
-| `skimage.color` | Conversión entre espacios de color |
-| `skimage.data` | Imágenes de ejemplo |
-| `skimage.draw` | Dibujo de formas |
-| `skimage.exposure` | Intensidad, histograma, ecualización |
-| `skimage.feature` | Detección y extracción de características |
-| `skimage.filters` | Realce, detección de bordes, umbralizado |
-| `skimage.graph` | Operaciones con grafos |
-| `skimage.io` | Entrada/salida |
-| `skimage.measure` | Análisis de conectividad, `regionprops` |
-| `skimage.morphology` | Dilatación, erosión… |
-| `skimage.restoration` | Deconvolución, eliminación de ruido |
-| `skimage.segmentation` | Segmentación |
-| `skimage.transform` | Transformaciones geométricas |
+| `skimage.color` | Conversion between color spaces |
+| `skimage.data` | Sample images |
+| `skimage.draw` | Drawing shapes |
+| `skimage.exposure` | Intensity, histogram, equalization |
+| `skimage.feature` | Feature detection and extraction |
+| `skimage.filters` | Sharpening, edge detection, thresholding |
+| `skimage.graph` | Graph operations |
+| `skimage.io` | Input/output |
+| `skimage.measure` | Connectivity analysis, `regionprops` |
+| `skimage.morphology` | Dilation, erosion… |
+| `skimage.restoration` | Deconvolution, denoising |
+| `skimage.segmentation` | Segmentation |
+| `skimage.transform` | Geometric transformations |
 
-### Otras librerías de Python útiles
+### Other useful Python libraries
 
-| Librería | Uso |
+| Library | Use |
 |---|---|
-| NumPy | Operaciones matriciales; base del resto |
-| SciPy | Capacidades numéricas y científicas sobre NumPy |
-| pandas | Gestión de *datasets* tabulares |
-| joblib | Paralelización |
-| Pillow (PIL) | Lectura/escritura de imágenes |
-| matplotlib | Visualización |
-| OpenCV | Algoritmos de visión de alto nivel |
+| NumPy | Matrix operations; the foundation of everything else |
+| SciPy | Numerical and scientific capabilities on top of NumPy |
+| pandas | Handling tabular *datasets* |
+| joblib | Parallelization |
+| Pillow (PIL) | Reading/writing images |
+| matplotlib | Visualization |
+| OpenCV | High-level vision algorithms |
 | PyTorch | *Deep learning* |
-| Open3D / PCL | Nubes de puntos 3D (visión en robótica) |
+| Open3D / PCL | 3D point clouds (vision in robotics) |

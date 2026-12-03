@@ -1,21 +1,20 @@
-# Calendario de prácticas
+# Practicals calendar
 
-Las fechas son **orientativas y adaptativas**; la referencia oficial de cada curso es eGela.
+Dates are **indicative and may change**; the official reference for each year is eGela.
 
-## Curso 2025-26
+## Academic year 2025-26
 
-| Práctica | Carpeta | Sesión | Entrega | Notas |
+| Practice | Folder | Session | Deadline | Notes |
 |---|---|---|---|---|
-| P1 · Instalación del entorno y charla de aplicaciones de visión artificial | `exercise_01` | 16 abr | 26 abr | |
-| P2 · Operaciones básicas con imágenes | `exercise_02` | 23 abr | 3 may | |
-| P3 · Operaciones a nivel de píxel y umbralizado de color | `exercise_03` | 30 abr | 10 may | |
-| P4 · Filtrado espacial y operaciones morfológicas | `exercise_04` | 7 may | 17 may | |
-| P4b · Continuación de la práctica 4 | `exercise_04` | 14 may | 24 may | |
-| P5 · Análisis de imágenes binarias | `exercise_05` | 18 may | 31 may | |
-| P6 · Descriptores de imagen y clasificación (1) | `exercise_06` | — | — | **No se imparte en 2025-26** (ampliación) |
-| P7 · Descriptores de imagen y clasificación (2) | `exercise_07` | — | — | **No se imparte en 2025-26** (ampliación) |
-| P8 · Introducción a *deep learning* | `exercise_08` | 21 may | 31 may | Práctica breve sobre las nuevas tendencias en aprendizaje para procesamiento de imagen |
+| P1 · Environment setup and talk on computer vision applications | `exercise_01` | 16 Apr | 26 Apr | |
+| P2 · Basic image operations | `exercise_02` | 23 Apr | 3 May | |
+| P3 · Pixel-level operations and color thresholding | `exercise_03` | 30 Apr | 10 May | |
+| P4 · Spatial filtering and morphological operations | `exercise_04` | 7 May | 17 May | |
+| P4b · Continuation of practice 4 | `exercise_04` | 14 May | 24 May | |
+| P5 · Binary image analysis | `exercise_05` | 18 May | 31 May | |
+| P6 · Image descriptors and classification (1) | `exercise_06` | — | — | **Not taught in 2025-26** (extension) |
+| P7 · Image descriptors and classification (2) | `exercise_07` | — | — | **Not taught in 2025-26** (extension) |
+| P8 · Introduction to *deep learning* | `exercise_08` | 21 May | 31 May | Short practice on new trends in learning for image processing |
 
-> En el antiguo cuaderno las prácticas de descriptores aparecían como 7 y 8 y la de
-> *deep learning* como 9 en esta tabla; la numeración del repositorio (P1–P8) es la que
-> vale.
+> In the former lab notebook the descriptor practices were numbered 7 and 8 and the
+> *deep learning* one 9; the repository numbering (P1–P8) is the one that applies.

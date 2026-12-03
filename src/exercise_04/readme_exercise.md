@@ -1,84 +1,87 @@
-# Práctica 4 · Filtrado espacial y operaciones morfológicas
+# Practice 4 · Spatial filtering and morphological operations
 
-> **Objetivo:** filtrar imágenes por convolución para restaurarlas, realzarlas y extraer
-> sus bordes, y usar la morfología matemática para limpiar imágenes binarias y estimar el
-> fondo.
+> **Goal:** filter images by convolution to restore them, sharpen them and extract their
+> edges, and use mathematical morphology to clean up binary images and estimate the
+> background.
 >
-> **Scripts:** `t01_filtrado_espacial.py` (P04.01–06), `t02_filtrado_morfologico.py`
-> (P04.07–09) · **Salidas:** `outs/exercise_04/` · Duración: 2 sesiones (P4 y P4b).
+> **Scripts:** `t01_spatial_filtering.py` (P04.01–06), `t02_morphological_filtering.py`
+> (P04.07–09) · **Outputs:** `outs/exercise_04/` · Duration: 2 sessions (P4 and P4b).
 
-## 1. Filtrado espacial
+## 1. Spatial filtering
 
-El filtrado espacial es una herramienta básica en visión artificial: restauración,
-eliminación de ruido, realce, detección de bordes, extracción de características…
+Spatial filtering is a basic tool in computer vision: restoration, denoising,
+sharpening, edge detection, feature extraction…
 
-Recordemos que una imagen es una **función** (generalmente bidimensional) definida sobre un
-rectángulo finito, el **dominio**, que toma valores en un **rango**:
+Recall that an image is a **function** (usually two-dimensional) defined on a finite
+rectangle, the **domain**, that takes values in a **range**:
 
 $$f : [a,b]\times[c,d] \rightarrow [0, 255]$$
 
-En una imagen en gris la respuesta es un escalar, $f(x,y) = v$; en una imagen en color es un
-vector de tres canales:
+In a grayscale image the response is a scalar, $f(x,y) = v$; in a color image it is a
+three-channel vector:
 
 $$f(x,y) = \begin{bmatrix} r(x,y) \\ g(x,y) \\ b(x,y) \end{bmatrix}$$
 
-### 1.1 Ruido
+### 1.1 Noise
 
-Las imágenes reales tienen ruido; los más habituales son el **gaussiano** (aditivo, en
-todos los píxeles) y el **impulsivo o «sal y pimienta»** (píxeles aislados blancos o negros).
-La función `add_noise_to_image()` del script añade estos ruidos a una imagen.
+Real images are noisy; the most common types are **Gaussian** noise (additive, on every
+pixel) and **impulse or "salt-and-pepper"** noise (isolated white or black pixels). The
+`add_noise_to_image()` function in the script adds these kinds of noise to an image.
 
-![Original, sal y pimienta, impulsivo y gaussiano](../../docs/figures/04_tipos_ruido.webp)
+![Original, salt and pepper, impulse and Gaussian](../../docs/figures/04_tipos_ruido.webp)
 
-### 1.2 Convolución en imágenes
+### 1.2 Image convolution
 
-La convolución filtra una imagen $f$ con un filtro (núcleo) $h$ de tamaño
-$(2M+1)\times(2N+1)$, mucho menor que la imagen. Cada píxel de la imagen resultante $F$ es
-la suma de los píxeles vecinos multiplicados por los pesos del filtro centrado en ese punto:
+Convolution filters an image $f$ with a filter (kernel) $h$ of size
+$(2M+1)\times(2N+1)$, much smaller than the image. Each pixel of the resulting image $F$
+is the sum of the neighboring pixels multiplied by the weights of the filter centered at
+that point:
 
 $$F(y,x) = \sum_{i=-M}^{M}\sum_{j=-N}^{N} f(y+i,\,x+j)\cdot h(i,j)$$
 
-> Estrictamente esto es una **correlación**; la convolución invierte el núcleo
-> ($h(-i,-j)$). Para núcleos simétricos ambas coinciden.
+> Strictly speaking this is a **correlation**; convolution flips the kernel
+> ($h(-i,-j)$). For symmetric kernels both are the same.
 
-Paso a paso para un filtro de media $3\times3$ ($h = \tfrac19\mathbf{1}_{3\times3}$):
+Step by step for a $3\times3$ mean filter ($h = \tfrac19\mathbf{1}_{3\times3}$):
 
-![Convolución paso a paso](../../docs/figures/04_convolucion_paso_a_paso.webp)
-![Resultado de la convolución](../../docs/figures/04_convolucion_resultado.webp)
+![Convolution step by step](../../docs/figures/04_convolucion_paso_a_paso.webp)
+![Convolution result](../../docs/figures/04_convolucion_resultado.webp)
 
-Eligiendo otros pesos la respuesta es distinta: suavizado, realce o detección de bordes.
+Choosing other weights gives a different response: smoothing, sharpening or edge
+detection.
 
-### 1.3 Filtros de suavizado lineales
+### 1.3 Linear smoothing filters
 
-- **Media:** todos los vecinos contribuyen igual, sin importar la distancia.
-- **Gaussiano:** los vecinos más alejados contribuyen menos:
+- **Mean:** all neighbors contribute equally, regardless of distance.
+- **Gaussian:** farther neighbors contribute less:
   $h(i,j) \propto e^{-\frac{i^2+j^2}{2\sigma^2}}$.
 
-![Filtro de media frente a filtro gaussiano](../../docs/figures/04_media_vs_gaussiano.webp)
+![Mean filter versus Gaussian filter](../../docs/figures/04_media_vs_gaussiano.webp)
 
-> Los núcleos de suavizado se normalizan para que sus pesos **sumen 1**, y así conservan
-> la intensidad media de la imagen.
+> Smoothing kernels are normalized so that their weights **sum to 1**, which preserves the
+> mean intensity of the image.
 
-### 1.4 Filtros de suavizado no lineales: mediana
+### 1.4 Non-linear smoothing filters: median
 
-Con ruido **sal y pimienta** los filtros lineales no suavizan bien: «reparten» el píxel
-erróneo entre sus vecinos. El **filtro de mediana** sustituye cada píxel por la mediana
-de su vecindad, eliminando el ruido con menor alteración de la imagen (conserva bordes).
+With **salt-and-pepper** noise, linear filters do not smooth well: they "spread" the
+faulty pixel over its neighbors. The **median filter** replaces each pixel with the median
+of its neighborhood, removing the noise while altering the image less (it preserves
+edges).
 
-![Filtro de media frente a mediana](../../docs/figures/04_media_vs_mediana.webp)
+![Mean filter versus median](../../docs/figures/04_media_vs_mediana.webp)
 
-### 1.5 Filtros de realce (*unsharp masking*)
+### 1.5 Sharpening filters (*unsharp masking*)
 
-Combinando filtros gaussianos se extraen los **detalles** (altas frecuencias) y se suman
-para re-enfatizar la imagen:
+Combining Gaussian filters extracts the **details** (high frequencies), which are then
+added back to re-emphasize the image:
 
-$$I_{\text{realzada}} = I + k\,\bigl(I - G_\sigma * I\bigr)$$
+$$I_{\text{sharpened}} = I + k\,\bigl(I - G_\sigma * I\bigr)$$
 
-![Realce: original, suavizada, detalle y afilada](../../docs/figures/04_realce.webp)
+![Sharpening: original, smoothed, detail and sharpened](../../docs/figures/04_realce.webp)
 
-### 1.6 Filtros de borde: gradiente y Sobel
+### 1.6 Edge filters: gradient and Sobel
 
-El gradiente de una imagen es el vector de derivadas parciales:
+The gradient of an image is the vector of partial derivatives:
 
 $$\nabla f(x,y) = \begin{bmatrix} G_x \\ G_y \end{bmatrix}
 = \begin{bmatrix} \dfrac{\partial f}{\partial x} \\[4pt] \dfrac{\partial f}{\partial y} \end{bmatrix}
@@ -86,119 +89,119 @@ $$\nabla f(x,y) = \begin{bmatrix} G_x \\ G_y \end{bmatrix}
 G_x \approx \frac{f(x+\Delta x) - f(x-\Delta x)}{2\,\Delta x}, \quad
 G_y \approx \frac{f(y+\Delta y) - f(y-\Delta y)}{2\,\Delta y}$$
 
-Es decir, la resta entre el píxel posterior y el anterior. Para reducir el ruido se usa el
-**filtro de Sobel**, que pondera la vecindad:
+That is, the difference between the next and the previous pixel. To reduce noise, the
+**Sobel filter** is used, which weights the neighborhood:
 
 $$G_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}
 \qquad
 G_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}$$
 
-A partir de $G_x$ y $G_y$ se calculan el **módulo** y el **ángulo** del gradiente:
+From $G_x$ and $G_y$ we compute the **magnitude** and **angle** of the gradient:
 
 $$|G| = \sqrt{G_x^2 + G_y^2} \qquad \phi(x,y) = \arctan\frac{G_y}{G_x}$$
 
-(en código usa `np.arctan2(gy, gx)`, que resuelve el cuadrante).
+(in code use `np.arctan2(gy, gx)`, which resolves the quadrant).
 
-![Gradiente horizontal, vertical, módulo y ángulo](../../docs/figures/04_gradiente.webp)
+![Horizontal gradient, vertical gradient, magnitude and angle](../../docs/figures/04_gradiente.webp)
 
-Detectores más elaborados: **Canny** (gradiente + supresión de no máximos + histéresis
-con dos umbrales) y **Frangi** (resalta estructuras tubulares como vasos o grietas a
-partir de la matriz hessiana a varias escalas).
+More elaborate detectors: **Canny** (gradient + non-maximum suppression + hysteresis with
+two thresholds) and **Frangi** (enhances tubular structures such as vessels or cracks
+using the Hessian matrix at several scales).
 
-## 2. Operaciones morfológicas
+## 2. Morphological operations
 
-Son filtros **no lineales** que se aplican sobre todo a imágenes binarias. A partir de una
-imagen binaria $A$ y un **elemento estructural** $B$ se definen operaciones de conjuntos.
+These are **non-linear** filters applied mainly to binary images. Given a binary image
+$A$ and a **structuring element** $B$, set operations are defined.
 
-![Objeto A y elemento estructural B](../../docs/figures/04_morf_objeto.webp)
+![Object A and structuring element B](../../docs/figures/04_morf_objeto.webp)
 
-### 2.1 Dilatación $A \oplus B$
+### 2.1 Dilation $A \oplus B$
 
-El elemento estructural se desliza sobre la imagen; cuando se superpone con algún píxel
-blanco, el píxel central se pone a 1. Símil: una **brocha** que añade capas de pintura y el
-objeto engorda.
+The structuring element slides over the image; whenever it overlaps any white pixel, the
+center pixel is set to 1. Analogy: a **paintbrush** that adds layers of paint, so the
+object grows.
 
-![Concepto de dilatación](../../docs/figures/04_morf_dilatacion_concepto.webp)
+![Dilation concept](../../docs/figures/04_morf_dilatacion_concepto.webp)
 
-| Original | Dilatación |
+| Original | Dilation |
 |:---:|:---:|
 | ![](../../docs/figures/04_morf_original.webp) | ![](../../docs/figures/04_morf_dilatacion_ejemplo.webp) |
 
-### 2.2 Erosión $A \ominus B$
+### 2.2 Erosion $A \ominus B$
 
-El píxel central se mantiene a 1 sólo si **todos** los elementos del elemento estructural
-coinciden con unos del objeto; si no, se pone a 0. Símil: una **lija** que quita capas y el
-objeto adelgaza.
+The center pixel stays at 1 only if **all** the elements of the structuring element
+coincide with ones in the object; otherwise it is set to 0. Analogy: **sandpaper** that
+removes layers, so the object shrinks.
 
-![Concepto de erosión](../../docs/figures/04_morf_erosion_concepto.webp)
+![Erosion concept](../../docs/figures/04_morf_erosion_concepto.webp)
 
-| Original | Erosión |
+| Original | Erosion |
 |:---:|:---:|
 | ![](../../docs/figures/04_morf_original.webp) | ![](../../docs/figures/04_morf_erosion_ejemplo.webp) |
 
-### 2.3 Apertura y cierre
+### 2.3 Opening and closing
 
-- **Apertura** $A \circ B = (A \ominus B) \oplus B$: erosión seguida de dilatación.
-  Mantiene el tamaño del objeto pero **separa** regiones unidas por istmos finos y elimina
-  objetos pequeños.
-- **Cierre** $A \bullet B = (A \oplus B) \ominus B$: dilatación seguida de erosión.
-  Mantiene el tamaño pero **une** objetos cercanos y **cierra** pequeños agujeros.
+- **Opening** $A \circ B = (A \ominus B) \oplus B$: erosion followed by dilation. It keeps
+  the size of the object but **separates** regions joined by thin isthmuses and removes
+  small objects.
+- **Closing** $A \bullet B = (A \oplus B) \ominus B$: dilation followed by erosion. It
+  keeps the size but **joins** nearby objects and **fills** small holes.
 
-![Concepto de apertura y cierre](../../docs/figures/04_morf_apertura_cierre_concepto.webp)
+![Opening and closing concept](../../docs/figures/04_morf_apertura_cierre_concepto.webp)
 
-| Original | Apertura | Cierre |
+| Original | Opening | Closing |
 |:---:|:---:|:---:|
 | ![](../../docs/figures/04_morf_original.webp) | ![](../../docs/figures/04_morf_apertura_ejemplo.webp) | ![](../../docs/figures/04_morf_cierre_ejemplo.webp) |
 
-### 2.4 Morfología en niveles de gris
+### 2.4 Grayscale morphology
 
-- **Dilatación** = filtro de **máximos** (cada píxel toma el máximo de su vecindad).
-- **Erosión** = filtro de **mínimos**.
-- **Apertura**: elimina los **picos claros** más pequeños que el elemento estructural.
-- **Cierre**: elimina los **valles oscuros** más pequeños que el elemento estructural.
+- **Dilation** = **maximum** filter (each pixel takes the maximum of its neighborhood).
+- **Erosion** = **minimum** filter.
+- **Opening**: removes **bright peaks** smaller than the structuring element.
+- **Closing**: removes **dark valleys** smaller than the structuring element.
 
-![Apertura y cierre en niveles de gris](../../docs/figures/04_morf_gris_concepto.webp)
+![Grayscale opening and closing](../../docs/figures/04_morf_gris_concepto.webp)
 
-Resultados en binario (arriba) y en gris (abajo):
+Results on binary (top) and grayscale (bottom) images:
 
-![Erosión y dilatación en binario y en gris](../../docs/figures/04_morf_erosion_dilatacion_ejemplo.webp)
-![Apertura y cierre en binario y en gris](../../docs/figures/04_morf_apertura_cierre_ejemplo.webp)
+![Erosion and dilation on binary and grayscale images](../../docs/figures/04_morf_erosion_dilatacion_ejemplo.webp)
+![Opening and closing on binary and grayscale images](../../docs/figures/04_morf_apertura_cierre_ejemplo.webp)
 
-> **Truco de la práctica:** un **cierre en gris** con un elemento estructural mayor que los
-> dígitos del sudoku los elimina y deja sólo el **fondo** (la iluminación). Dividiendo o
-> restando la imagen por ese fondo se corrige la iluminación no homogénea antes de
-> umbralizar. Lo reutilizarás con los granos de arroz en la práctica 5.
+> **Practice trick:** a **grayscale closing** with a structuring element larger than the
+> sudoku digits removes them and leaves only the **background** (the illumination).
+> Dividing or subtracting the image by that background corrects uneven illumination
+> before thresholding. You will reuse this with the rice grains in practice 5.
 
-En `skimage.morphology`: `erosion`, `dilation`, `opening`, `closing` (sirven para imágenes
-binarias y en gris) y elementos estructurales `footprint_rectangle((alto, ancho))`,
+In `skimage.morphology`: `erosion`, `dilation`, `opening`, `closing` (they work for binary
+and grayscale images) and the structuring elements `footprint_rectangle((height, width))`,
 `disk(r)`, `diamond(r)`…
 
-## 3. Tareas
+## 3. Tasks
 
 ```bash
-uv run python -m src.exercise_04.t01_filtrado_espacial --list
-uv run python -m src.exercise_04.t01_filtrado_espacial --test do_test_gradiente_imagen
-uv run python -m src.exercise_04.t02_filtrado_morfologico --test all
+uv run python -m src.exercise_04.t01_spatial_filtering --list
+uv run python -m src.exercise_04.t01_spatial_filtering --test do_test_image_gradient
+uv run python -m src.exercise_04.t02_morphological_filtering --test all
 ```
 
-**`t01_filtrado_espacial.py`** — restaurar una imagen con ruido, realzarla y extraer bordes.
+**`t01_spatial_filtering.py`** — restore a noisy image, sharpen it and extract edges.
 
-| Ejercicio | Función | Qué hay que hacer |
+| Exercise | Function | What to do |
 |---|---|---|
-| P04.01 | `do_test_efectos_filtros_lineales` | Efecto de los filtros A, B y C; normalización |
-| P04.02 | `do_test_restauracion_imagen` | Restaurar la mariposa con ruido (gaussiano vs mediana) |
-| P04.03 | `do_test_afilado_imagen` | Afilar una imagen borrosa |
-| P04.04 | `do_test_gradiente_imagen` | Sobel: $G_x$, $G_y$, módulo y ángulo |
-| P04.05 | `do_test_canny` | Canny y sus parámetros |
-| P04.06 | `do_test_frangi` | Frangi y sus parámetros |
+| P04.01 | `do_test_linear_filter_effects` | Effect of filters A, B and C; normalization |
+| P04.02 | `do_test_image_restoration` | Restore the noisy butterfly (Gaussian vs median) |
+| P04.03 | `do_test_image_sharpening` | Sharpen a blurred image |
+| P04.04 | `do_test_image_gradient` | Sobel: $G_x$, $G_y$, magnitude and angle |
+| P04.05 | `do_test_canny` | Canny and its parameters |
+| P04.06 | `do_test_frangi` | Frangi and its parameters |
 
-**`t02_filtrado_morfologico.py`** — técnicas morfológicas para el filtrado.
+**`t02_morphological_filtering.py`** — morphological techniques for filtering.
 
-| Ejercicio | Función | Qué hay que hacer |
+| Exercise | Function | What to do |
 |---|---|---|
-| P04.07 | `do_test_binary_morphology_filter_1` | Erosión, dilatación, apertura y cierre con tres elementos estructurales |
-| P04.08 | `do_test_gray_morphology` | Estimar el fondo con un cierre y corregir la iluminación |
-| P04.09 | `do_test_binary_morphology_filter_2` | Cadena de filtros para quedarse con dígitos y retícula |
+| P04.07 | `do_test_binary_morphology_filter_1` | Erosion, dilation, opening and closing with three structuring elements |
+| P04.08 | `do_test_gray_morphology` | Estimate the background with a closing and correct the illumination |
+| P04.09 | `do_test_binary_morphology_filter_2` | Chain of filters to keep only the digits and the grid |
 
-Guarda las figuras en `outs/exercise_04/`, responde en los bloques `Respuesta:` y sube los
-cambios.
+Save the figures in `outs/exercise_04/`, answer in the `Answer:` blocks and push your
+changes.

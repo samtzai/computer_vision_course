@@ -1,112 +1,113 @@
-# Práctica 5 · Análisis de imágenes binarias
+# Practice 5 · Binary image analysis
 
-> **Objetivo:** separar los objetos de una imagen binaria (etiquetado por conectividad),
-> medir sus propiedades geométricas y construir descriptores que usaremos para clasificar.
+> **Goal:** separate the objects in a binary image (connected-component labeling),
+> measure their geometric properties and build descriptors that we will use for
+> classification.
 >
 > **Scripts:** `t01_connectivity.py` (P05.01–04), `t02_feature_extraction.py`
-> (P05.05–06) · **Salidas:** `outs/exercise_05/`
+> (P05.05–06) · **Outputs:** `outs/exercise_05/`
 
-## 1. Conectividad y etiquetado
+## 1. Connectivity and labeling
 
-Tras una segmentación adecuada, una imagen binaria contiene objetos de interés (píxeles
-blancos) sobre un fondo (píxeles negros). Pero la imagen binaria **no** permite analizar
-cada objeto por separado para extraer sus características **geométricas** (tamaño,
-perímetro, número de agujeros, excentricidad…) o de **apariencia** en la imagen original
-(color, textura…).
+After a suitable segmentation, a binary image contains objects of interest (white pixels)
+on a background (black pixels). But the binary image does **not** let us analyze each
+object separately to extract its **geometric** features (size, perimeter, number of
+holes, eccentricity…) or its **appearance** in the original image (color, texture…).
 
-El **etiquetado** asigna a los píxeles de cada objeto un número entero: la imagen pasa a
-contener, en cada píxel, el número del objeto al que pertenece (0 = fondo). En
-`skimage` se hace con `skimage.measure.label`.
+**Labeling** assigns an integer to the pixels of each object: the image then contains, at
+each pixel, the number of the object it belongs to (0 = background). In `skimage` this is
+done with `skimage.measure.label`.
 
-![Imagen binaria e imagen etiquetada](../../docs/figures/05_objetos_etiquetados.webp)
+![Binary image and labeled image](../../docs/figures/05_objetos_etiquetados.webp)
 
-El algoritmo asocia el mismo número a los píxeles **conectados**. Hay dos criterios:
+The algorithm assigns the same number to **connected** pixels. There are two criteria:
 
-- **Conectividad 4** (`connectivity=1`): sólo vecinos horizontales y verticales.
-- **Conectividad 8** (`connectivity=2`): también las diagonales.
+- **4-connectivity** (`connectivity=1`): only horizontal and vertical neighbors.
+- **8-connectivity** (`connectivity=2`): diagonals as well.
 
 $$N_4(i,j) = \{(i\pm1,j),\,(i,j\pm1)\} \qquad N_8(i,j) = N_4(i,j)\cup\{(i\pm1,j\pm1)\}$$
 
-![Conectividad 4 y 8](../../docs/figures/05_conectividad_4_8.webp)
+![4- and 8-connectivity](../../docs/figures/05_conectividad_4_8.webp)
 
-En el ejemplo, con conectividad 8 se obtiene **un único objeto**, y con conectividad 4,
-**tres**:
+In the example, 8-connectivity yields **a single object**, and 4-connectivity yields
+**three**:
 
-![Resultado del etiquetado](../../docs/figures/05_etiquetado_resultado.webp)
+![Labeling result](../../docs/figures/05_etiquetado_resultado.webp)
 
-## 2. Filtrado y análisis de *blobs*
+## 2. *Blob* filtering and analysis
 
-Una vez etiquetados, cada objeto (*blob*) se analiza por separado:
+Once labeled, each object (*blob*) is analyzed separately:
 
-![Etiquetado de monedas](../../docs/figures/05_monedas_etiquetadas.webp)
+![Coin labeling](../../docs/figures/05_monedas_etiquetadas.webp)
 
-`skimage.measure.regionprops(label_image)` devuelve, para cada objeto:
+`skimage.measure.regionprops(label_image)` returns, for each object:
 
-| Propiedad (`skimage` ≥ 0.26) | Descripción |
+| Property (`skimage` ≥ 0.26) | Description |
 |---|---|
-| `area` | Número de píxeles del objeto |
-| `bbox` | Caja contenedora (*bounding box*) `(min_fila, min_col, max_fila, max_col)` |
-| `area_bbox` | Área de la caja contenedora |
-| `centroid` | Centro del objeto |
-| `area_convex` | Área del objeto convexo equivalente |
-| `image_convex` | Imagen de la envolvente convexa |
-| `eccentricity` | Excentricidad de la elipse equivalente (0 = círculo, →1 = alargada) |
-| `equivalent_diameter_area` | Diámetro de un círculo de igual área |
-| `euler_number` | Nº de objetos − nº de agujeros |
-| `extent` | Fracción de la caja contenedora que ocupa el objeto: `area / area_bbox` |
-| `label` | Etiqueta del objeto; su máscara es `label_image == label` |
-| `axis_major_length` | Longitud del eje mayor de la elipse equivalente |
-| `axis_minor_length` | Longitud del eje menor de la elipse equivalente |
-| `orientation` | Ángulo de la elipse equivalente |
-| `perimeter` | Perímetro |
+| `area` | Number of pixels in the object |
+| `bbox` | Bounding box `(min_row, min_col, max_row, max_col)` |
+| `area_bbox` | Area of the bounding box |
+| `centroid` | Center of the object |
+| `area_convex` | Area of the equivalent convex object |
+| `image_convex` | Image of the convex hull |
+| `eccentricity` | Eccentricity of the equivalent ellipse (0 = circle, →1 = elongated) |
+| `equivalent_diameter_area` | Diameter of a circle with the same area |
+| `euler_number` | No. of objects − no. of holes |
+| `extent` | Fraction of the bounding box occupied by the object: `area / area_bbox` |
+| `label` | Label of the object; its mask is `label_image == label` |
+| `axis_major_length` | Length of the major axis of the equivalent ellipse |
+| `axis_minor_length` | Length of the minor axis of the equivalent ellipse |
+| `orientation` | Angle of the equivalent ellipse |
+| `perimeter` | Perimeter |
 | `solidity` | `area / area_convex` |
 
-> Los nombres antiguos (`major_axis_length`, `bbox_area`, `convex_area`…) están
-> obsoletos en `scikit-image` reciente; usa los de la tabla.
+> The old names (`major_axis_length`, `bbox_area`, `convex_area`…) are deprecated in
+> recent `scikit-image`; use the ones in the table.
 
-Esta información permite recorrer los objetos extrayendo información geométrica: filtrar
-los demasiado pequeños (ruido), los que tocan el borde (`skimage.segmentation.clear_border`),
-contar, medir…
+This information lets us iterate over the objects extracting geometric information:
+filtering out those that are too small (noise) or touch the border
+(`skimage.segmentation.clear_border`), counting, measuring…
 
-Un **descriptor** es un vector de números que describe un objeto. Por ejemplo, con
-`extraer_descriptores()` (`t02_feature_extraction.py`) cada figura geométrica queda
-descrita por `[area, extent, solidity, eccentricity]`; lo reutilizaremos en la práctica 6
-para clasificar.
+A **descriptor** is a vector of numbers that describes an object. For example, with
+`extract_descriptors()` (`t02_feature_extraction.py`) each geometric shape is described by
+`[area, extent, solidity, eccentricity]`; we will reuse it in practice 6 for
+classification.
 
-## 3. Tareas
+## 3. Tasks
 
 ```bash
 uv run python -m src.exercise_05.t01_connectivity --list
-uv run python -m src.exercise_05.t01_connectivity --test do_test_image_granos_arroz
+uv run python -m src.exercise_05.t01_connectivity --test do_test_image_rice_grains
 uv run python -m src.exercise_05.t02_feature_extraction --test all
 ```
 
-**`t01_connectivity.py`** — segmentar imágenes con objetos y medir sus características
-geométricas.
+**`t01_connectivity.py`** — segment images containing objects and measure their geometric
+features.
 
-| Ejercicio | Función | Qué hay que hacer |
+| Exercise | Function | What to do |
 |---|---|---|
-| P05.01 | `do_test_image_connectivity_coins` | `label`, `regionprops`, `clear_border`, filtrado por área |
-| P05.02 | `do_test_image_connectivity_ellipse` | `centroid`, `orientation`, ejes y `bbox` |
-| P05.03 | `do_test_image_granos_arroz` | Control de calidad de una envasadora de arroz: área y longitud (media y desviación) |
-| P05.04 | `do_test_image_garbanzos` | Garbanzos y fideos: medir sólo los garbanzos |
+| P05.01 | `do_test_image_connectivity_coins` | `label`, `regionprops`, `clear_border`, area filtering |
+| P05.02 | `do_test_image_connectivity_ellipse` | `centroid`, `orientation`, axes and `bbox` |
+| P05.03 | `do_test_image_rice_grains` | Quality control for a rice packaging machine: area and length (mean and standard deviation) |
+| P05.04 | `do_test_image_chickpeas` | Chickpeas and noodles: measure only the chickpeas |
 
-Pasos sugeridos para P05.03:
+Suggested steps for P05.03:
 
-1. Corrige la iluminación no homogénea (apertura en gris para estimar el fondo, o umbral
-   local; práctica 3 y 4).
-2. Umbraliza y limpia la máscara con morfología binaria.
-3. Etiqueta, elimina objetos pequeños y los que tocan el borde.
-4. Con `regionprops` mide `area` y `axis_major_length`; pinta la `bbox` de cada grano.
-5. Calcula media y desviación típica: $\bar x = \tfrac1n\sum x_k$,
+1. Correct the uneven illumination (grayscale opening to estimate the background, or a
+   local threshold; practices 3 and 4).
+2. Threshold and clean the mask with binary morphology.
+3. Label, and remove small objects and those touching the border.
+4. Use `regionprops` to measure `area` and `axis_major_length`; draw the `bbox` of each
+   grain.
+5. Compute the mean and standard deviation: $\bar x = \tfrac1n\sum x_k$,
    $s = \sqrt{\tfrac{1}{n-1}\sum (x_k-\bar x)^2}$.
 
-**`t02_feature_extraction.py`** — descriptores discriminativos de figuras geométricas.
+**`t02_feature_extraction.py`** — discriminative descriptors for geometric shapes.
 
-| Ejercicio | Función | Qué hay que hacer |
+| Exercise | Function | What to do |
 |---|---|---|
-| P05.05 | `do_test_image_figuras` | Analizar qué mide cada descriptor y cuáles separan estrellas |
-| P05.06 | `do_test_image_figuras_2` | Recuadro rojo a las estrellas y verde a círculos y cuadrados |
+| P05.05 | `do_test_image_shapes` | Analyze what each descriptor measures and which ones separate the stars |
+| P05.06 | `do_test_image_shapes_2` | Red box around the stars and green box around circles and squares |
 
-Guarda las figuras en `outs/exercise_05/`, responde en los bloques `Respuesta:` y sube los
-cambios.
+Save the figures in `outs/exercise_05/`, answer in the `Answer:` blocks and push your
+changes.

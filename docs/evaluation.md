@@ -1,50 +1,48 @@
-# Evaluación y entrega
+# Evaluation and submission
 
-## Peso en la asignatura
+## Weight in the course
 
-Las prácticas de visión artificial en Python suponen el **40 %** de la nota de la
-asignatura. Junto con las de sensórica avanzada (**10 %**) suman el **50 %**.
+The Python computer vision practicals account for **40 %** of the course grade. Together
+with the advanced sensing practicals (**10 %**) they make up **50 %**.
 
-## No hay informe: se evalúa el repositorio
+## No report: the repository is what gets graded
 
-Para simplificar vuestro trabajo **no se pide informe ni cuaderno**. Toda la evaluación se
-hace sobre el código de vuestro repositorio de GitHub:
+To keep your workload manageable, **no report or lab notebook is required**. The whole
+evaluation is based on the code in your GitHub repository:
 
-| Qué se entrega | Dónde |
+| What is submitted | Where |
 |---|---|
-| Código completado y comentado (cada bloque relevante explicado) | `src/exercise_XX/*.py` |
-| Respuestas a las preguntas | Bloques `Respuesta:` bajo cada `TODO:` en el propio código |
-| Grupo e integrantes | Cabecera (`Grupo:` / `Integrantes:`) de cada script |
-| Figuras e imágenes de salida pedidas | `outs/exercise_XX/` |
-| Imágenes propias usadas (si las hay) | `data/` |
+| Completed and commented code (every relevant block explained) | `src/exercise_XX/*.py` |
+| Answers to the questions | `Answer:` blocks under each `TODO:` in the code itself |
+| Group and members | Header (`Group:` / `Members:`) of each script |
+| Requested output figures and images | `outs/exercise_XX/` |
+| Your own images, if any | `data/` |
 
-> No subáis los pesos de redes (`*.pt`) ni el conjunto CIFAR-10: el `.gitignore` ya los
-> excluye. Aunque no es buena práctica subir binarios a Git (para eso existen
-> herramientas como DVC), en esta asignatura haremos una excepción con las figuras de
-> `outs/`.
+> Do not commit network weights (`*.pt`) or the CIFAR-10 dataset: `.gitignore` already
+> excludes them. Although committing binaries to Git is not good practice (tools such as
+> DVC exist for that), this course makes an exception for the figures in `outs/`.
 
-## Procedimiento
+## Procedure
 
-1. **GitHub Classroom.** Cada estudiante recibe la invitación a la asignación de la
-   asignatura (el enlace se publica en eGela cada curso; en 2025-26 fue
+1. **GitHub Classroom.** Every student receives the invitation to the course assignment
+   (the link is published on eGela every year; in 2025-26 it was
    <https://classroom.github.com/a/4xWmw03M>).
-2. **Vincula tu cuenta** de GitHub con tu nombre en la lista de estudiantes.
-3. **Equipo:** crea o únete a un equipo de **máximo 3 personas**, que debe coincidir con
-   vuestro equipo de prácticas. Nómbralo `SSPP_<curso>_GRUPO_XX` (por ejemplo
-   `SSPP_2526_GRUPO_07`), donde `XX` es vuestro número de grupo en eGela.
-4. **Trabajo continuo:** id subiendo los cambios (*commit* + *push*) según avancéis cada
-   práctica. Si trabajáis varios, haced *pull* antes de empezar.
-5. **Entrega formal:** al terminar cada práctica, subid a **eGela** un `.zip` con el
-   código en la fecha de entrega indicada en el [calendario](calendario.md).
-6. **Corrección:** se realiza sobre **GitHub** (el estado del repositorio en la fecha de
-   entrega).
+2. **Link your GitHub account** to your name in the student roster.
+3. **Team:** create or join a team of **at most 3 people**, matching your lab group. Name
+   it `SSPP_<year>_GRUPO_XX` (for example `SSPP_2526_GRUPO_07`), where `XX` is your group
+   number on eGela.
+4. **Continuous work:** commit and push your changes as you progress through each
+   practice. If several of you work on the repository, pull before you start.
+5. **Formal submission:** when you finish each practice, upload a `.zip` with the code to
+   **eGela** by the deadline given in the [calendar](calendar.md).
+6. **Grading:** done on **GitHub** (the state of the repository at the deadline).
 
-## Criterios orientativos
+## Indicative criteria
 
-- Los ejercicios funcionan y generan las salidas pedidas en `outs/exercise_XX/`.
-- Las respuestas demuestran comprensión de la teoría (no sólo describen el código).
-- El código está comentado y es legible.
-- Uso correcto de Git (*commits* frecuentes con mensajes descriptivos).
+- The exercises work and produce the requested outputs in `outs/exercise_XX/`.
+- The answers show understanding of the theory (not just a description of the code).
+- The code is commented and readable.
+- Git is used properly (frequent commits with descriptive messages).
 
-Las prácticas **P6 y P7** son de ampliación: sólo se evalúan si se imparten ese curso
-(ver [calendario](calendario.md)).
+Practices **P6 and P7** are extension material: they are graded only if they are taught
+that year (see the [calendar](calendar.md)).

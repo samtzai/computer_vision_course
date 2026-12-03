@@ -1,59 +1,59 @@
-# Práctica 7 (opcional / ampliación) · Descriptores de color y textura
+# Practice 7 (optional / extension) · Color and texture descriptors
 
-> **Práctica de ampliación:** se hace si el calendario lo permite
-> ([docs/calendario.md](../../docs/calendario.md)). Requiere la teoría de la
-> [práctica 6](../exercise_06/readme_exercise.md) (descriptores, kNN, K-Means).
+> **Extension practice:** covered only if the schedule allows it
+> ([docs/calendar.md](../../docs/calendar.md)). It requires the theory from
+> [practice 6](../exercise_06/readme_exercise.md) (descriptors, kNN, K-Means).
 >
-> **Objetivo:** segmentar una imagen aérea (Donostia) en zonas —agua, playa, edificios,
-> vegetación…— describiendo cada ventana por su **color** y su **textura** y
-> clasificándola de forma no supervisada y supervisada.
+> **Goal:** segment an aerial image (Donostia–San Sebastián) into regions —water, beach,
+> buildings, vegetation…— by describing each window by its **color** and **texture** and
+> classifying it in an unsupervised and a supervised way.
 >
 > **Scripts:** `t01_feature_extraction_classification.py` (P07.01–03),
-> `t02_feature_extraction_classification.py` (P07.04) · **Salidas:** `outs/exercise_07/`
+> `t02_feature_extraction_classification.py` (P07.04) · **Outputs:** `outs/exercise_07/`
 
-## 1. De imagen a «imagen de descriptores»
+## 1. From an image to a "descriptor image"
 
-En la práctica 6 cada **objeto** tenía un vector de descriptores. Ahora queremos
-clasificar **zonas** de la imagen, así que calculamos un descriptor por cada ventana de
-tamaño `WINDOW_SIZE` desplazada con paso `STEP`. Una imagen $M\times N\times3$ se
-convierte en una imagen de descriptores $M'\times N'\times K$:
+In practice 6 each **object** had a descriptor vector. Now we want to classify **regions**
+of the image, so we compute one descriptor for each window of size `WINDOW_SIZE` shifted
+with stride `STEP`. An $M\times N\times3$ image becomes an $M'\times N'\times K$
+descriptor image:
 
 $$M' \approx \frac{M - W}{s} + 1,\qquad N' \approx \frac{N - W}{s} + 1$$
 
-donde $W$ es el tamaño de ventana y $s$ el paso. Cada «píxel» de esa imagen es el vector
-de $K$ características de una ventana; sobre él aplicamos K-Means o kNN igual que antes.
+where $W$ is the window size and $s$ the stride. Each "pixel" of that image is the vector
+of $K$ features of one window; we apply K-Means or kNN to it just as before.
 
-## 2. Descriptor de color
+## 2. Color descriptor
 
-Media y desviación típica de cada canal **CIELab** en la ventana (recuerda: en Lab la
-distancia euclídea ≈ diferencia perceptual de color):
+Mean and standard deviation of each **CIELab** channel over the window (recall: in Lab the
+Euclidean distance ≈ perceptual color difference):
 
 $$\mu_c = \frac{1}{W^2}\sum_{(i,j)\in\Omega} f_c(i,j) \qquad
 \sigma_c = \sqrt{\frac{1}{W^2}\sum_{(i,j)\in\Omega}\bigl(f_c(i,j)-\mu_c\bigr)^2},
 \qquad c\in\{L,a,b\}$$
 
-## 3. Descriptor de textura: *Local Binary Patterns* (LBP)
+## 3. Texture descriptor: *Local Binary Patterns* (LBP)
 
-Para cada píxel se comparan sus $P$ vecinos situados en un círculo de radio $R$ con el
-píxel central $g_c$ y se forma un código binario:
+For each pixel, its $P$ neighbors lying on a circle of radius $R$ are compared with the
+center pixel $g_c$ to form a binary code:
 
 $$\text{LBP}_{P,R} = \sum_{p=0}^{P-1} s(g_p - g_c)\,2^p,\qquad
 s(x)=\begin{cases}1 & x\ge0\\0 & x<0\end{cases}$$
 
-Con la variante **uniforme** (invariante a rotación, `method="uniform"`), los códigos con
-como mucho dos transiciones 0↔1 se agrupan según su número de unos ($P+1$ valores) y el
-resto en una única etiqueta: hay $P+2$ códigos posibles. En el script el LBP se calcula sobre
-cada canal R, G y B (en `uint8`) y el descriptor de textura de cada
-ventana es el **histograma normalizado** de esos $P+2$ códigos (`N_BINS = P + 2` en el
-script). LBP describe bordes, esquinas, zonas planas… y es robusto a cambios de
-iluminación monótonos.
+With the **uniform** variant (rotation invariant, `method="uniform"`), codes with at most
+two 0↔1 transitions are grouped by their number of ones ($P+1$ values) and all the others
+into a single label: there are $P+2$ possible codes. In the script, LBP is computed on
+each R, G and B channel (as `uint8`), and the texture descriptor of each window is the
+**normalized histogram** of those $P+2$ codes (`N_BINS_LBP = N_POINTS_LBP + 2` in the
+script). LBP describes edges, corners, flat areas… and is robust to monotonic illumination
+changes.
 
-## 4. Normalización
+## 4. Normalization
 
-Los descriptores de color y de textura tienen rangos distintos; antes de calcular
-distancias se escalan (`StandardScaler`: $z = (x-\mu)/\sigma$) para que ninguno domine.
+Color and texture descriptors have different ranges; before computing distances they are
+scaled (`StandardScaler`: $z = (x-\mu)/\sigma$) so that none of them dominates.
 
-## 5. Tareas
+## 5. Tasks
 
 ```bash
 uv run python -m src.exercise_07.t01_feature_extraction_classification --list
@@ -61,25 +61,25 @@ uv run python -m src.exercise_07.t01_feature_extraction_classification --test do
 uv run python -m src.exercise_07.t02_feature_extraction_classification
 ```
 
-| Ejercicio | Función | Qué hay que hacer |
+| Exercise | Function | What to do |
 |---|---|---|
-| P07.01 | `do_test_descriptores` | Analizar cada descriptor y el efecto de `WINDOW_SIZE` y `STEP` |
-| P07.02 | `do_test_unsupervised` | K-Means: variar nº de clases y descriptores (`use_color`, `use_texture`) |
-| P07.03 | `do_test_supervised` | kNN interactivo: marcar con el ratón puntos de cada clase; analizar confusiones |
-| P07.04 | `do_test_segmentar_clase` | Segmentar **una** clase definiendo `ROIS_CLASE` y `ROIS_RESTO` |
+| P07.01 | `do_test_descriptors` | Analyze each descriptor and the effect of `WINDOW_SIZE` and `STEP` |
+| P07.02 | `do_test_unsupervised` | K-Means: vary the number of classes and descriptors (`use_color`, `use_texture`) |
+| P07.03 | `do_test_supervised` | Interactive kNN: click points of each class with the mouse; analyze the confusions |
+| P07.04 | `do_test_segment_class` | Segment **one** class by defining `ROIS_CLASS` and `ROIS_REST` |
 
-> `do_test_supervised` necesita una ventana interactiva para hacer clic (`ginput`); en
-> modo no interactivo (tests, servidor) se omite. P07.04 hace lo mismo sin ratón, con
-> rectángulos definidos en el código, por lo que sus resultados son reproducibles.
+> `do_test_supervised` needs an interactive window to click on (`ginput`); in
+> non-interactive mode (tests, server) it is skipped. P07.04 does the same without a
+> mouse, using rectangles defined in the code, so its results are reproducible.
 
-Pasos sugeridos para P07.04:
+Suggested steps for P07.04:
 
-1. Elige `CLASE_OBJETIVO` (bosque, edificios, agua, arena…).
-2. Define en `ROIS_CLASE` rectángulos `(fila_ini, fila_fin, col_ini, col_fin)` que
-   contengan sólo esa clase y en `ROIS_RESTO` ejemplos del resto de la imagen (puedes leer
-   coordenadas pasando el ratón sobre la figura de matplotlib).
-3. Empieza con descriptores de color; después añade textura y compara.
-4. Entrena, segmenta y guarda `outs/exercise_07/fig_segmentacion_<clase>.png`.
-5. Analiza falsos positivos y falsos negativos.
+1. Choose `TARGET_CLASS` (forest, buildings, water, sand…).
+2. In `ROIS_CLASS`, define rectangles `(row_start, row_end, col_start, col_end)` that
+   contain only that class, and in `ROIS_REST` examples from the rest of the image (you
+   can read coordinates by hovering the mouse over the matplotlib figure).
+3. Start with color descriptors; then add texture and compare.
+4. Train, segment and save `outs/exercise_07/fig_segmentation_<class>.png`.
+5. Analyze false positives and false negatives.
 
-Responde en los bloques `Respuesta:` y sube los cambios.
+Answer in the `Answer:` blocks and push your changes.
