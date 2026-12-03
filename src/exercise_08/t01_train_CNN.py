@@ -1,97 +1,137 @@
-# -*- coding: utf-8 -*-
-__author__ = 106360
+"""Práctica 8 · Entrenamiento de una CNN en CIFAR-10 con PyTorch (t01_train_CNN.py).
+
+Grupo: ________    Integrantes: ________________________________
+
+Cómo ejecutarlo (la primera vez descarga CIFAR-10, ~170 MB, en data/cifar10/):
+    uv run python -m src.exercise_08.t01_train_CNN
+    uv run python -m src.exercise_08.t01_train_CNN --epochs 2      # prueba rápida
+
+Guarda los pesos en ``outs/exercise_08/mi_modelo.pt`` y la curva de aprendizaje en
+``outs/exercise_08/curva_entrenamiento.png``.
+
+Ejercicio P08.01
+TODO:
+    Trata de entender el código de entrenamiento de la red neuronal:
+    - ¿Qué hace cada capa de SimpleCNN (model.py)? ¿Cuántos parámetros tiene la red?
+    - ¿Qué es una época, un batch y el optimizador Adam?
+    - ¿Por qué la red devuelve logits y no probabilidades? ¿Dónde se aplica la softmax?
+    - Interpreta la curva de entrenamiento: ¿hay sobreajuste (overfitting)?
+
+Respuesta:
+    (Escribe aquí tu respuesta.)
 """
-https://colab.research.google.com/github/tensorflow/docs/blob/master/site/en/tutorials/images/cnn.ipynb
-"""
+
+import argparse
+
 import matplotlib.pyplot as plt
-import tensorflow as tf
-from tensorflow.keras import datasets, layers, models
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
 
-from pathlib import Path
+from src.exercise_08.model import CLASS_NAMES, SimpleCNN, seleccionar_dispositivo
+from src.utils import DATA_DIR, output_dir
+from src.utils.viz import mostrar
 
-output_folder = Path(__file__).parent.parent.parent / "outs" / Path(__file__).parent.name
-output_folder.mkdir(exist_ok=True, parents=True)
-
-
-
-(train_images, train_labels), (test_images, test_labels) = datasets.cifar10.load_data()
-
-# Normalize pixel values to be between 0 and 1
-train_images, test_images = train_images / 255.0, test_images / 255.0
-
-class_names = [
-    "airplane",
-    "automobile",
-    "bird",
-    "cat",
-    "deer",
-    "dog",
-    "frog",
-    "horse",
-    "ship",
-    "truck",
-]
+output_folder = output_dir(__file__)
+MODEL_PATH = output_folder / "mi_modelo.pt"
 
 
-plt.figure(figsize=(10, 10))
-for i in range(25):
-    plt.subplot(5, 5, i + 1)
-    plt.xticks([])
-    plt.yticks([])
-    plt.grid(False)
-    plt.imshow(train_images[i], cmap=plt.cm.binary)
-    # The CIFAR labels happen to be arrays,
-    # which is why you need the extra index
-    plt.xlabel(class_names[train_labels[i][0]])
-plt.show()
+def cargar_datos(batch_size: int = 64):
+    # ToTensor convierte la imagen a tensor C x H x W con valores entre 0 y 1
+    transform = transforms.ToTensor()
+    root = DATA_DIR / "cifar10"
+    train = datasets.CIFAR10(root, train=True, download=True, transform=transform)
+    test = datasets.CIFAR10(root, train=False, download=True, transform=transform)
+    return (
+        DataLoader(train, batch_size=batch_size, shuffle=True),
+        DataLoader(test, batch_size=256),
+    )
 
-model = models.Sequential()
-model.add(layers.Conv2D(32, (3, 3), activation="relu", input_shape=(32, 32, 3)))
-model.add(layers.MaxPooling2D((2, 2)))
-model.add(layers.Conv2D(64, (3, 3), activation="relu"))
-model.add(layers.MaxPooling2D((2, 2)))
-model.add(layers.Conv2D(64, (3, 3), activation="relu"))
 
-model.summary()
+def mostrar_ejemplos(dataset) -> None:
+    fig = plt.figure(figsize=(8, 8))
+    for i in range(25):
+        imagen, etiqueta = dataset[i]
+        ax = fig.add_subplot(5, 5, i + 1)
+        ax.imshow(imagen.permute(1, 2, 0))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_xlabel(CLASS_NAMES[etiqueta])
+    fig.savefig(output_folder / "ejemplos_cifar10.png", dpi=150)
+    mostrar()
 
-model.add(layers.Flatten())
-model.add(layers.Dense(64, activation="relu"))
-model.add(layers.Dense(10, activation="softmax"))
 
-model.summary()
+def evaluar(model, loader, loss_fn, device):
+    model.eval()
+    total, correctos, perdida = 0, 0, 0.0
+    with torch.no_grad():
+        for x, y in loader:
+            x, y = x.to(device), y.to(device)
+            logits = model(x)
+            perdida += loss_fn(logits, y).item() * len(y)
+            correctos += (logits.argmax(dim=1) == y).sum().item()
+            total += len(y)
+    return perdida / total, correctos / total
 
-model.compile(
-    optimizer="adam",
-    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
-    metrics=["accuracy"],
-)
 
-history = model.fit(
-    train_images, train_labels, epochs=10, validation_data=(test_images, test_labels)
-)
+def entrenar(epochs: int = 10, batch_size: int = 64, lr: float = 1e-3):
+    device = seleccionar_dispositivo()
+    print(f"Entrenando en: {device}")
+    train_loader, test_loader = cargar_datos(batch_size)
+    mostrar_ejemplos(train_loader.dataset)
 
-model.save("mi_modelo.h5")
-plt.plot(history.history["accuracy"], label="accuracy")
-plt.plot(history.history["val_accuracy"], label="val_accuracy")
-plt.xlabel("Epoch")
-plt.ylabel("Accuracy")
-plt.ylim([0.5, 1])
-plt.legend(loc="lower right")
+    model = SimpleCNN().to(device)
+    print(model)
+    print("Parámetros entrenables:", sum(p.numel() for p in model.parameters() if p.requires_grad))
 
-test_loss, test_acc = model.evaluate(test_images, test_labels, verbose=2)
+    loss_fn = nn.CrossEntropyLoss()  # recibe logits: aplica log-softmax internamente
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
-import numpy
-import skimage
-import skimage.io
+    historia = {"accuracy": [], "val_accuracy": []}
+    for epoch in range(epochs):
+        model.train()
+        correctos, total = 0, 0
+        for x, y in train_loader:
+            x, y = x.to(device), y.to(device)
+            optimizer.zero_grad()
+            logits = model(x)
+            loss = loss_fn(logits, y)
+            loss.backward()
+            optimizer.step()
+            correctos += (logits.argmax(dim=1) == y).sum().item()
+            total += len(y)
+        val_loss, val_acc = evaluar(model, test_loader, loss_fn, device)
+        historia["accuracy"].append(correctos / total)
+        historia["val_accuracy"].append(val_acc)
+        print(
+            f"Época {epoch + 1}/{epochs}: accuracy={correctos / total:.3f} "
+            f"val_loss={val_loss:.3f} val_accuracy={val_acc:.3f}"
+        )
 
-mi_image_file = "avion.jpg"  # buscad un fichero de imagen de alguna de las clases que existen
-# model = tf.keras.models.load_model('mi_modelo.h5')
-# Lo cargamos
-image_rgb = skimage.io.imread(mi_image_file).astype(float) / 255.0
-# Lo recortamos a 32x32
-image_rgb_32x32 = skimage.transform.resize(image_rgb, (32, 32), preserve_range=True)
-imagen_extendida = numpy.expand_dims(image_rgb_32x32, axis=0)
-print(imagen_extendida.shape)
-prediction = model.predict(imagen_extendida)
-print(prediction)
-print(test_acc)
+    torch.save(model.state_dict(), MODEL_PATH)
+    print(f"Pesos guardados en: {MODEL_PATH}")
+
+    fig = plt.figure()
+    plt.plot(range(1, epochs + 1), historia["accuracy"], label="accuracy")
+    plt.plot(range(1, epochs + 1), historia["val_accuracy"], label="val_accuracy")
+    plt.xlabel("Época")
+    plt.ylabel("Accuracy")
+    plt.ylim((0, 1))
+    plt.legend(loc="lower right")
+    fig.savefig(output_folder / "curva_entrenamiento.png", dpi=150)
+    mostrar()
+    return model, historia
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description="Entrena una CNN sencilla en CIFAR-10")
+    parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    args = parser.parse_args(argv)
+    entrenar(args.epochs, args.batch_size, args.lr)
+
+
+if __name__ == "__main__":
+    main()
